@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пригода в лабіринті</title>
+<meta name="description" content="Гра-лабіринт на Unity з Visual Scripting: ключі, пастки, бджоли й таємна кімната. Грай просто в браузері.">
+<meta property="og:title" content="Пригода в лабіринті">
+<meta property="og:description" content="Знайди ключі, обійди пастки й дістанься скарбу. Грай у браузері.">
+<meta property="og:image" content="media/poster.jpg">
+<meta name="robots" content="noindex">
+<link rel="icon" href="media/hero.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.css">
+<style>
+  :root {
+    --grass: #34c46f;
+    --grass-dark: #1f8a4b;
+    --ink: #2b2340;
+    --coin: #f6b73c;
+    --paper: #ffffff;
+    --tile: 56px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--grass); }
+  body {
+    margin: 0;
+    font-family: "Rubik", system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--grass);
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 4px solid var(--coin); outline-offset: 4px; border-radius: 10px; }
+
+  /* the page is room 1 of the maze: stone walls top and bottom, grass floor */
+  .wall { height: var(--tile); background: url(media/stone.png) repeat-x 0 0 / var(--tile) var(--tile); }
+
+  header { position: relative; text-align: center; padding: 40px 16px 8px; }
+  h1 {
+    margin: 0 auto;
+    max-width: 14ch;
+    font-weight: 800;
+    font-size: clamp(44px, 9vw, 104px);
+    line-height: .95;
+    letter-spacing: -.01em;
+    color: var(--coin);
+    -webkit-text-stroke: clamp(3px, .6vw, 7px) var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 .08em 0 rgba(43, 35, 64, .35);
+  }
+  .pitch { margin: 18px auto 0; max-width: 34ch; font-size: clamp(18px, 2.4vw, 22px); color: #fff; text-shadow: 0 2px 0 rgba(43,35,64,.35); }
+  .home { position: absolute; top: 12px; left: 16px; font-weight: 700; color: #fff; text-decoration: none; text-shadow: 0 1px 0 rgba(43,35,64,.4); }
+  .home:hover { text-decoration: underline; }
+
+  /* the bee from room 1, flying up and down next to the title */
+  .bee {
+    position: absolute; top: 40px; right: max(16px, calc(50% - 470px));
+    width: 64px; height: 64px;
+    background: url(media/bee.png) center / contain no-repeat;
+    animation: fly 4s ease-in-out infinite alternate;
+  }
+  @keyframes fly { from { transform: translateY(0); } to { transform: translateY(120px); } }
+  @media (max-width: 640px) { .bee { width: 44px; height: 44px; top: 36px; } }
+  @media (prefers-reduced-motion: reduce) { .bee { animation: none; } }
+
+  main { padding: 24px 16px 40px; }
+
+  /* the trailer sits in a stone-walled room */
+  .room {
+    max-width: 1000px; margin: 0 auto;
+    padding: 18px;
+    background: url(media/stone.png) repeat 0 0 / 36px 36px;
+    border: 4px solid var(--ink);
+    border-radius: 14px;
+  }
+  /* video player: Plyr in the game's colours (gold coin buttons, ink outlines), chapter buttons below */
+  .player { border: 4px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--ink);
+    --plyr-color-main: var(--coin);
+    --plyr-video-control-color-hover: var(--ink);
+    --plyr-range-thumb-height: 18px;
+    --plyr-range-track-height: 8px;
+    --plyr-control-icon-size: 20px;
+    --plyr-font-family: "Rubik", sans-serif;
+    --plyr-font-weight-regular: 600;
+    --plyr-tooltip-color: var(--ink);
+  }
+  .player video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--ink); }
+  .player .plyr__control--overlaid { padding: clamp(20px, 3vw, 30px); background: var(--coin); color: var(--ink); border: 5px solid var(--ink); box-shadow: 0 7px 0 var(--ink); opacity: 1; }
+  .player .plyr__control--overlaid svg { width: clamp(26px, 4vw, 38px); height: clamp(26px, 4vw, 38px); }
+  .player .plyr__control--overlaid:hover { background: #ffc955; }
+  .player .plyr__progress__marker { width: 4px; background: #fff; }
+  .chapters { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px 14px; background: var(--ink); }
+  .chapters[hidden] { display: none; }
+  .chapters button {
+    padding: 8px 14px; font: 700 16px/1.2 "Rubik", sans-serif; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); border-radius: 99px;
+  }
+  .chapters button:hover { border-color: var(--coin); }
+  .chapters button[aria-current="true"] { color: var(--ink); background: var(--coin); border-color: var(--coin); }
+
+  .play-row { text-align: center; margin: 36px auto 0; max-width: 60ch; }
+  .play {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 16px 34px 16px 22px;
+    font: 800 clamp(22px, 3vw, 28px)/1 "Rubik", sans-serif;
+    color: var(--ink); text-decoration: none;
+    background: var(--coin);
+    border: 4px solid var(--ink); border-radius: 999px;
+    box-shadow: 0 6px 0 var(--ink);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .play img { width: 44px; height: 44px; }
+  .play:hover { background: #ffc955; }
+  .play:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+  .controls { margin: 22px auto 0; color: #fff; text-shadow: 0 1px 0 rgba(43,35,64,.3); }
+  kbd {
+    display: inline-block; min-width: 1.7em; padding: 1px 7px;
+    font: 700 .9em/1.4 "Rubik", sans-serif; text-align: center; color: var(--ink);
+    background: #fff; border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 2px 0 var(--ink);
+  }
+
+  section { max-width: 1000px; margin: 56px auto 0; }
+  h2 { margin: 0 0 18px; font-weight: 800; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; color: #fff; text-shadow: 0 3px 0 rgba(43,35,64,.35); text-align: center; }
+
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .shots figure { margin: 0; background: var(--paper); border: 4px solid var(--ink); border-radius: 12px; overflow: hidden; }
+  .shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 4px solid var(--ink); }
+  .shots figcaption { padding: 10px 14px 12px; font-weight: 700; }
+
+  .how { background: var(--paper); border: 4px solid var(--ink); border-radius: 14px; padding: 26px 28px; }
+  .how h2 { color: var(--ink); text-shadow: none; text-align: left; }
+  .how p { margin: 0 0 12px; max-width: 64ch; }
+  .how p:last-child { margin-bottom: 0; }
+  .how a { font-weight: 700; color: var(--grass-dark); }
+
+  footer { background: var(--ink); color: #fff; padding: 36px 16px 44px; }
+  footer h2 { text-shadow: none; }
+  footer ul { list-style: none; padding: 0; margin: 0 auto; max-width: 62ch; display: grid; gap: 8px; text-align: center; }
+  footer a { color: var(--coin); font-weight: 700; }
+
+  @media (max-width: 640px) {
+    :root { --tile: 40px; }
+    .room { padding: 10px; }
+    .how { padding: 20px; }
+    .chapters { gap: 6px; padding: 8px 8px 10px; }
+    .chapters button { padding: 6px 11px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wall" aria-hidden="true"></div>
+  <header>
+    <a class="home" href="../">Усі ігри</a>
+    <div class="bee" aria-hidden="true"></div>
+    <h1>Пригода в лабіринті</h1>
+    <p class="pitch">Знайди ключі, обійди пилки, ями й бджіл і дістанься скарбу.</p>
+  </header>
+
+  <main>
+    <div class="room">
+      <div class="player">
+        <video id="trailer" controls playsinline preload="metadata" poster="media/poster.jpg">
+          <source src="media/trailer.mp4" type="video/mp4">
+          <source src="media/trailer.webm" type="video/webm">
+          Браузер не може показати відео. <a href="media/trailer.mp4">Завантажити відео</a>.
+        </video>
+        <div class="chapters" role="group" aria-label="Перейти до моменту" hidden></div>
+      </div>
+    </div>
+
+    <div class="play-row">
+      <a class="play" href="play/"><img src="media/hero.png" alt="">Грати в браузері</a>
+      <p class="controls">Ходи стрілками або <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, говори з жителем клавішею <kbd>E</kbd>.<br>
+      На телефоні: поверни його горизонтально, ходи джойстиком ліворуч, говори кнопкою E праворуч.</p>
+    </div>
+
+    <section aria-labelledby="shots-title">
+      <h2 id="shots-title">Що є в грі</h2>
+      <div class="shots">
+        <figure><img src="media/shots/menu.jpg" alt="Меню з п'ятьма героями на вибір" loading="lazy"><figcaption>П'ять героїв на вибір</figcaption></figure>
+        <figure><img src="media/shots/talk.jpg" alt="Житель підказує, де жовтий замок" loading="lazy"><figcaption>Житель підкаже дорогу</figcaption></figure>
+        <figure><img src="media/shots/secret.jpg" alt="Таємна кімната з монетками у формі серця" loading="lazy"><figcaption>Таємна кімната за фальшивою стіною</figcaption></figure>
+        <figure><img src="media/shots/crate.jpg" alt="Ящик на кнопці, червоні ворота відчинено" loading="lazy"><figcaption>Ящик на кнопку, і ворота відчиняються</figcaption></figure>
+        <figure><img src="media/shots/traps.jpg" alt="Перша кімната з пилками, ямами й бджолою" loading="lazy"><figcaption>Пилки, ями й бджола</figcaption></figure>
+        <figure><img src="media/shots/win.jpg" alt="Напис ПЕРЕМОГА біля скарбу" loading="lazy"><figcaption>Скарб і перемога</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">Як її зроблено</h2>
+      <p>Цю гру дитина збирає сама в Unity 6 за 15 уроків, по годині кожен. Уся логіка складена з графів Visual Scripting, без жодного рядка коду: рух, монетки, серця, ключі, жителі, меню.</p>
+      <p><a href="lessons/">Уроки для батьків</a>: покроковий посібник із поясненнями й знімками графів.</p>
+    </section>
+  </main>
+
+  <div class="wall" aria-hidden="true"></div>
+  <footer>
+    <h2>Автори матеріалів</h2>
+    <ul>
+      <li>Графіка й звуки: <a href="https://kenney.nl">Kenney</a> (CC0)</li>
+      <li>Музика: «Retro Game Music Pack», <a href="https://opengameart.org/content/5-chiptunes-action">Juhani Junkala</a> (CC0)</li>
+      <li>Шрифт: <a href="https://fonts.google.com/specimen/Rubik">Rubik</a> (SIL Open Font License)</li>
+      <li>Яма намальована для цього курсу в стилі Kenney (CC0)</li>
+    </ul>
+  </footer>
+<script src="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.polyfilled.min.js"></script>
+<script>
+  (() => {
+    if (!window.Plyr) return;  // without the library the browser's own controls stay
+    const chapters = [
+      { time: 0, label: 'Меню' }, { time: 4, label: 'Житель' }, { time: 13.5, label: 'Яма' },
+      { time: 17, label: 'Таємна кімната' }, { time: 34, label: 'Друга кімната' },
+      { time: 36.5, label: 'Ящик і ворота' }, { time: 45.5, label: 'Перемога' },
+    ];
+    const player = new Plyr('#trailer', {
+      controls: ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'fullscreen'],
+      ratio: '16:9', seekTime: 5, invertTime: false, tooltips: { controls: true, seek: true },
+      markers: { enabled: true, points: chapters.slice(1) },
+      i18n: {
+        restart: 'Спочатку', rewind: 'Назад на {seektime} с', play: 'Відтворити', pause: 'Пауза',
+        fastForward: 'Вперед на {seektime} с', seek: 'Перемотати', seekLabel: '{currentTime} з {duration}',
+        played: 'Переглянуто', buffered: 'Завантажено', currentTime: 'Поточний час', duration: 'Тривалість',
+        volume: 'Гучність', mute: 'Вимкнути звук', unmute: 'Увімкнути звук',
+        enterFullscreen: 'На весь екран', exitFullscreen: 'Вийти з повного екрана',
+        settings: 'Налаштування', menuBack: 'Назад', speed: 'Швидкість', normal: 'Звичайна',
+      },
+    });
+    const box = document.querySelector('.chapters');
+    const buttons = chapters.map(c => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = c.label;
+      b.addEventListener('click', () => { player.currentTime = c.time; player.play(); });
+      box.append(b); return b;
+    });
+    box.hidden = false;
+    const mark = () => {
+      let i = 0; chapters.forEach((c, k) => { if (player.currentTime >= c.time - 0.05) i = k; });
+      buttons.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+    };
+    player.on('timeupdate', mark); player.on('seeked', mark); mark();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Пригода в лабіринті: гра</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../media/hero.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #2b2340; overflow: hidden; touch-action: none; }
+  body { display: grid; place-items: center; font: 600 18px/1.4 system-ui, sans-serif; color: #fff; }
+  /* 16:9 game, as large as the window allows */
+  #unity-canvas { display: block; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16)); background: #34c46f; outline: none; }
+  #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center; background: #34c46f; }
+  #loading img { width: 72px; height: 72px; margin: 0 auto; }
+  #bar { width: min(320px, 70vw); height: 18px; border: 3px solid #2b2340; border-radius: 99px; background: #fff; overflow: hidden; }
+  #fill { width: 0; height: 100%; background: #f6b73c; }
+  #loading p { margin: 0; color: #2b2340; }
+  #rotate { display: none; position: fixed; inset: 0; place-content: center; padding: 24px; text-align: center; background: #2b2340; }
+  @media (orientation: portrait) and (max-width: 820px) { #rotate { display: grid; } }
+  #back { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); padding: 4px 10px; border-radius: 8px; background: rgba(43,35,64,.55); color: #fff; text-decoration: none; font-size: 14px; }
+</style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading"><img src="../media/hero.png" alt=""><div id="bar"><div id="fill"></div></div><p>Завантаження гри…</p></div>
+  <div id="rotate">Поверни телефон горизонтально, щоб грати.</div>
+  <a id="back" href="../">Назад до сторінки гри</a>
+  <script src="Build/MazeAdventure.loader.js"></script>
+  <script>
+    const canvas = document.querySelector('#unity-canvas');
+    createUnityInstance(canvas, {
+      dataUrl: 'Build/MazeAdventure.data.unityweb',
+      frameworkUrl: 'Build/MazeAdventure.framework.js.unityweb',
+      codeUrl: 'Build/MazeAdventure.wasm.unityweb',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: 'DefaultCompany',
+      productName: 'MazeAdventure',
+      productVersion: '1.0',
+      matchWebGLToCanvasSize: true,
+    }, p => { document.querySelector('#fill').style.width = (p * 100) + '%'; })
+    .then(instance => {
+      window.unityInstance = instance; window.unityReady = true;
+      document.querySelector('#loading').remove(); canvas.focus();
+    })
+    .catch(message => { document.querySelector('#loading p').textContent = 'Гра не завантажилась: ' + message; });
+    // keyboard goes to the game even after tapping outside the canvas
+    document.addEventListener('pointerdown', () => canvas.focus());
+  </script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geo Game — jump, fly, flip gravity</title>
+<meta name="description" content="A Geometry Dash–style runner made in Unity with Visual Scripting. Play it in your browser.">
+<meta property="og:title" content="Geo Game">
+<meta property="og:description" content="Jump, fly and flip gravity through spike-filled tracks. Play in your browser.">
+<meta property="og:image" content="media/poster.jpg">
+<link rel="icon" href="media/cube.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.css">
+<style>
+  :root {
+    --sky: #8fd0f0;
+    --sky-light: #ddefff;
+    --field: #2ecc71;
+    --panel: #6446cc;
+    --rim: #c9b8ff;
+    --ink: #1f0f4d;
+    --sun: #ffd84a;
+    --go: #2bc27a;
+    --go-dark: #13804c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: #6446cc; }
+  body {
+    margin: 0;
+    font-family: "Nunito", system-ui, sans-serif;
+    font-weight: 500;
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.55;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 4px solid var(--sun); outline-offset: 4px; border-radius: 12px; }
+
+  /* the game's own outlined title */
+  .title {
+    font-family: "Lilita One", sans-serif;
+    font-weight: 400;
+    color: var(--sun);
+    font-size: clamp(64px, 13vw, 168px);
+    line-height: .9;
+    margin: 0;
+    letter-spacing: .01em;
+    -webkit-text-stroke: clamp(4px, .9vw, 9px) var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 .09em 0 rgba(31, 15, 77, .35);
+  }
+
+  header { text-align: center; padding: 56px 16px 8px; }
+
+  /* the page is a level: sky, hills, field, ground, underground */
+  .field {
+    background: url(media/hills.png) repeat-x 0 0 / 420px 420px, var(--field);
+    background-color: var(--field);
+    padding: 24px 0 8px;
+  }
+  .pitch { font-size: clamp(18px, 2.2vw, 22px); font-weight: 700; max-width: 34ch; margin: 18px auto 0; }
+
+  /* trailer in an in-game panel */
+  .screen {
+    width: min(1040px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: clamp(10px, 1.6vw, 18px);
+    background: var(--panel);
+    border: clamp(6px, 1vw, 10px) solid var(--rim);
+    border-radius: clamp(24px, 3.4vw, 44px);
+    box-shadow: 0 12px 0 var(--ink);
+  }
+  .screen video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: clamp(14px, 2vw, 28px);
+    background: var(--ink);
+  }
+  /* Plyr player in the game's colours: sun-yellow bar, the green "go" button in the middle */
+  .screen {
+    --plyr-color-main: var(--sun);
+    --plyr-video-control-color-hover: var(--ink);
+    --plyr-range-thumb-height: 18px;
+    --plyr-range-track-height: 8px;
+    --plyr-control-icon-size: 20px;
+    --plyr-font-family: "Nunito", sans-serif;
+    --plyr-font-weight-regular: 800;
+    --plyr-tooltip-color: var(--ink);
+  }
+  .screen .plyr { border-radius: clamp(14px, 2vw, 28px); }
+  .screen .plyr__control--overlaid {
+    padding: clamp(22px, 3.4vw, 34px);
+    background: radial-gradient(circle at 50% 35%, #46e39a, var(--go) 60%);
+    border: 5px solid var(--ink);
+    box-shadow: 0 7px 0 var(--go-dark), 0 10px 0 var(--ink);
+    opacity: 1;
+  }
+  .screen .plyr__control--overlaid svg { width: clamp(26px, 4vw, 40px); height: clamp(26px, 4vw, 40px); }
+  .screen .plyr__control--overlaid:hover { background: radial-gradient(circle at 50% 35%, #5af0aa, var(--go) 60%); }
+
+  .play-row { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 56px 16px 0; }
+  .play {
+    display: grid;
+    place-items: center;
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #46e39a, var(--go) 60%);
+    box-shadow: 0 10px 0 var(--go-dark), 0 14px 0 var(--ink);
+    text-decoration: none;
+    transition: transform .1s ease-out, box-shadow .1s ease-out;
+  }
+  .play svg { width: 64px; height: 64px; margin-left: 10px; }
+  .play:hover { transform: scale(1.05); }
+  .play:active { transform: translateY(8px); box-shadow: 0 2px 0 var(--go-dark), 0 6px 0 var(--ink); }
+  .play-label { font-family: "Lilita One", sans-serif; font-size: 34px; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; margin: 0; }
+  .controls { margin: 0; font-weight: 800; text-align: center; max-width: 44ch; }
+  .controls kbd {
+    font: 800 15px "Nunito", sans-serif;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-bottom-width: 4px;
+    border-radius: 8px;
+    padding: 1px 8px;
+  }
+  .note { margin: 0; font-size: 15px; font-weight: 700; text-align: center; }
+
+  /* screenshots resting on the game's ground */
+  .shots { margin-top: 88px; }
+  .shots h2, .credits h2 {
+    font-family: "Lilita One", sans-serif;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 56px);
+    color: #fff;
+    -webkit-text-stroke: 6px var(--ink);
+    paint-order: stroke fill;
+    text-align: center;
+    margin: 0 16px 24px;
+  }
+  /* screenshot carousel: one big frame, game-style arrows, thumbnails */
+  .carousel { width: min(960px, calc(100% - 32px)); margin: 0 auto; position: relative; }
+  .frame {
+    padding: clamp(8px, 1.2vw, 14px);
+    background: var(--panel);
+    border: clamp(6px, .9vw, 9px) solid var(--rim);
+    border-radius: clamp(22px, 3vw, 38px);
+    box-shadow: 0 10px 0 var(--ink);
+  }
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    border-radius: clamp(12px, 1.8vw, 24px);
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .track img {
+    flex: 0 0 100%;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    scroll-snap-align: center;
+    display: block;
+  }
+  .arrow {
+    position: absolute;
+    top: calc(50% - 88px);
+    width: 76px;
+    height: 76px;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #5ccaf5, #1fa4e0 62%);
+    box-shadow: 0 7px 0 #146f9c, 0 10px 0 var(--ink);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .1s ease-out;
+  }
+  .arrow svg { width: 30px; height: 30px; }
+  .arrow:hover { transform: scale(1.06); }
+  .arrow:active { transform: translateY(5px); box-shadow: 0 2px 0 #146f9c, 0 5px 0 var(--ink); }
+  .arrow.prev { left: -100px; }
+  .arrow.next { right: -100px; }
+  .caption {
+    font-family: "Lilita One", sans-serif;
+    font-size: clamp(26px, 3.2vw, 36px);
+    color: #fff;
+    -webkit-text-stroke: 5px var(--ink);
+    paint-order: stroke fill;
+    text-align: center;
+    margin: 26px 0 18px;
+    min-height: 1.2em;
+  }
+  .thumbs { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .thumbs button {
+    padding: 0;
+    width: 96px;
+    aspect-ratio: 16 / 9;
+    border: 4px solid var(--rim);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--panel);
+    cursor: pointer;
+    opacity: .75;
+    transition: transform .1s ease-out, opacity .1s;
+  }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumbs button:hover { opacity: 1; transform: translateY(-2px); }
+  .thumbs button[aria-current="true"] { border-color: var(--sun); opacity: 1; box-shadow: 0 0 0 3px var(--ink); }
+  @media (max-width: 1180px) {
+    .arrow { width: 58px; height: 58px; top: calc(50% - 82px); }
+    .arrow.prev { left: 6px; }
+    .arrow.next { right: 6px; }
+  }
+  @media (max-width: 560px) {
+    .thumbs button { width: 64px; border-width: 3px; border-radius: 9px; }
+  }
+
+  .runway { height: 190px; }
+  .ground {
+    position: relative;
+    height: 150px;
+    margin-top: 0;
+    background:
+      url(media/ground-top.png) repeat-x top left / 64px 64px,
+      url(media/ground-fill.png) repeat left 64px / 64px 64px;
+  }
+  .runner {
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    left: -80px;
+    top: -72px;
+    background: url(media/cube.png) center / contain no-repeat;
+    animation: run 9s linear 1s infinite, hop .55s ease-in-out 1s infinite alternate;
+  }
+  @keyframes run { to { left: calc(100% + 80px); } }
+  @keyframes hop {
+    from { transform: translateY(0) rotate(0deg); }
+    to   { transform: translateY(-80px) rotate(90deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .runner { animation: none; left: 24px; }
+    html { scroll-behavior: auto; }
+  }
+
+  .credits { background: var(--panel); color: #fff; padding: 48px 16px 56px; margin: 0; }
+  .credits h2 { -webkit-text-stroke-color: var(--ink); }
+  .credits ul { list-style: none; padding: 0; margin: 0 auto; max-width: 62ch; display: grid; gap: 10px; text-align: center; }
+  .credits a { color: var(--sun); font-weight: 800; }
+  .credits .made { margin: 28px auto 0; max-width: 56ch; text-align: center; opacity: .9; }
+</style>
+</head>
+<body>
+  <header>
+    <h1 class="title">Geo Game</h1>
+    <p class="pitch">Jump, fly and flip gravity through three spike-filled levels. One tap to jump, one mistake to start over.</p>
+  </header>
+
+  <main class="field">
+  <div class="screen">
+    <video id="trailer" controls playsinline preload="metadata" poster="media/poster.jpg">
+      <source src="media/trailer.mp4" type="video/mp4">
+      Your browser can't play this video. <a href="media/trailer.mp4">Download the trailer</a>.
+    </video>
+  </div>
+
+  <section class="play-row" aria-label="Play">
+    <a class="play" href="play/" aria-label="Play in browser">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5Z" fill="#fff" stroke="#1f0f4d" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </a>
+    <p class="play-label">Play in browser</p>
+    <p class="controls">Tap, click or press <kbd>Space</kbd> to jump. Hold to keep jumping, <kbd>Esc</kbd> pauses.</p>
+    <p class="note">Plays on phones too: turn your phone sideways. Stuck on a level? Try practice mode with checkpoints.</p>
+  </section>
+
+  <section class="shots" aria-labelledby="shots-title">
+    <h2 id="shots-title">Screenshots</h2>
+    <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Screenshots">
+      <div class="frame">
+        <div class="track" tabindex="0">
+          <img src="media/screens/09-gravity-rush.jpg" alt="The cube running upside down on a ceiling of blocks" data-caption="Run on the ceiling">
+          <img src="media/screens/10-sky-rider.jpg" alt="The ship flying between block columns in Sky Rider" data-caption="Fly the ship" loading="lazy">
+          <img src="media/screens/11-practice.jpg" alt="Practice mode with a checkpoint gem" data-caption="Practice with checkpoints" loading="lazy">
+          <img src="media/screens/12-level-select.jpg" alt="Level select showing Sky Rider" data-caption="Three levels" loading="lazy">
+          <img src="media/screens/03-orbs.jpg" alt="Jump orbs above a row of spikes" data-caption="Orbs and pads" loading="lazy">
+          <img src="media/screens/06-skins.jpg" alt="Skin picker with bodies and faces" data-caption="24 bodies, 12 faces" loading="lazy">
+          <img src="media/screens/07-settings.jpg" alt="Settings with backgrounds, ground styles and sound" data-caption="Pick your world" loading="lazy">
+          <img src="media/screens/01-main-menu.jpg" alt="Main menu" data-caption="Main menu" loading="lazy">
+          <img src="media/screens/08-level-complete.jpg" alt="Level complete screen" data-caption="Level complete" loading="lazy">
+        </div>
+      </div>
+      <button class="arrow prev" type="button" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3.5v17L4 12z" fill="#fff" stroke="#1f0f4d" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      <button class="arrow next" type="button" aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v17L20 12z" fill="#fff" stroke="#1f0f4d" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      <p class="caption" aria-live="polite">Run on the ceiling</p>
+      <div class="thumbs">
+      <button type="button" aria-label="Show: Run on the ceiling" aria-current="true"><img src="media/screens/09-gravity-rush.jpg" alt="" loading="lazy"></button>
+      <button type="button" aria-label="Show: Fly the ship"><img src="media/screens/10-sky-rider.jpg" alt="" loading="lazy"></button>
+      <button type="button" aria-label="Show: Practice with checkpoints"><img src="media/screens/11-practice.jpg" alt="" loading="lazy"></button>
+      <button type="button" aria-label="Show: Three levels"><img src="media/screens/12-level-select.jpg" alt="" loading="lazy"></button>
+      <button type="button" aria-label="Show: Orbs and pads"><img src="media/screens/03-orbs.jpg" alt="" loading="lazy"></button>
+      <button type="button" aria-label="Show: 24 bodies, 12 faces"><img src="media/screens/06-skins.jpg" alt="" loading="lazy"></button>
+      <button type="button" aria-label="Show: Pick your world"><img src="media/screens/07-settings.jpg" alt="" loading="lazy"></button>
+      <button type="button" aria-label="Show: Main menu"><img src="media/screens/01-main-menu.jpg" alt="" loading="lazy"></button>
+      <button type="button" aria-label="Show: Level complete"><img src="media/screens/08-level-complete.jpg" alt="" loading="lazy"></button>
+      </div>
+    </div>
+  </section>
+  <div class="runway" aria-hidden="true"></div>
+  </main>
+
+  <div class="ground" aria-hidden="true"><div class="runner"></div></div>
+
+  <footer class="credits">
+    <h2>Credits</h2>
+    <ul>
+      <li>Art and sound effects: <a href="https://kenney.nl">Kenney</a> (CC0)</li>
+      <li>Game music: “Retro Game Music Pack” by <a href="https://opengameart.org/content/5-chiptunes-action">Juhani Junkala (SubspaceAudio)</a> (CC0)</li>
+      <li>Trailer music: “As fast as you can” by <a href="https://opengameart.org/content/as-fast-as-you-can">Centurion_of_war</a> (CC0)</li>
+      <li>Font: <a href="https://fonts.google.com/specimen/Lilita+One">Lilita One</a> by Juan Montoreano (SIL Open Font License)</li>
+    </ul>
+    <p class="made">Made with Unity 6. All gameplay logic is built with Visual Scripting graphs, no C# code. <a href="lessons/">Step-by-step lessons</a> (in Ukrainian). <a href="../">More games and lessons</a></p>
+  </footer>
+<script>
+  (() => {
+    const track = document.querySelector('.track');
+    const slides = [...track.querySelectorAll('img')];
+    const thumbs = [...document.querySelectorAll('.thumbs button')];
+    const caption = document.querySelector('.caption');
+    let index = 0;
+    const show = i => {
+      index = (i + slides.length) % slides.length;
+      track.scrollTo({ left: index * track.clientWidth });
+    };
+    const sync = () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i === index && caption.textContent) { /* keep */ }
+      index = i;
+      caption.textContent = slides[i].dataset.caption;
+      thumbs.forEach((t, n) => t.setAttribute('aria-current', n === i ? 'true' : 'false'));
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    document.querySelector('.arrow.prev').addEventListener('click', () => show(index - 1));
+    document.querySelector('.arrow.next').addEventListener('click', () => show(index + 1));
+    thumbs.forEach((t, n) => t.addEventListener('click', () => show(n)));
+    track.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+    });
+    window.addEventListener('resize', () => track.scrollTo({ left: index * track.clientWidth, behavior: 'instant' }));
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.polyfilled.min.js"></script>
+<script>
+  if (window.Plyr) new Plyr('#trailer', {
+    controls: ['play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'fullscreen'],
+    ratio: '16:9', seekTime: 5, invertTime: false, tooltips: { controls: true, seek: true },
+  });
+</script>
+</body>
+</html>
