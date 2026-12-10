@@ -86,7 +86,7 @@
 <body>
 <header>
   <h1>Пригода в лабіринті — уроки для дитини</h1>
-  <p>15 занять по годині: від героя, що їде по траві, до лабіринту з кімнатами, ключами, бджолами, меню й вибором героя. Уся логіка — у Visual Scripting, без C#. Для кожного уроку є готова точка в git і знімки графів.</p>
+  <p>Курс із рівнів: кожен урок — нова механіка, щось, що оживляє гру (анімація, звук, ефект), і новий рівень, який дитина будує сама за схемою. Уся логіка — у Visual Scripting, без C#. Для кожного уроку є готова точка в git і знімки графів. <a href="v1/">Перша версія курсу</a> (15 уроків, один великий лабіринт) теж доступна.</p>
 </header>
 <main>
 
@@ -96,18 +96,8 @@
   <a href="#l1"><b>1</b>Герой їде</a>
   <a href="#l2"><b>2</b>Малюємо лабіринт</a>
   <a href="#l3"><b>3</b>Монетки</a>
-  <a href="#l4"><b>4</b>Герой оживає</a>
-  <a href="#l5"><b>5</b>Пастки: пилка й яма</a>
-  <a href="#l6"><b>6</b>Ключ і замок</a>
-  <a href="#l7"><b>7</b>Скарб і «ПЕРЕМОГА!»</a>
-  <a href="#l8"><b>8</b>Три серця</a>
-  <a href="#l9"><b>9</b>Бджола</a>
-  <a href="#l10"><b>10</b>Друга кімната</a>
-  <a href="#l11"><b>11</b>Житель</a>
-  <a href="#l12"><b>12</b>Кольорові ключі</a>
-  <a href="#l13"><b>13</b>Ящик, кнопка, таємниця</a>
-  <a href="#l14"><b>14</b>Меню й вибір героя</a>
-  <a href="#l15"><b>15</b>Мій лабіринт</a>
+  <a href="#l4"><b>4</b>Рівні: прапорець і R</a>
+  <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
 <section id="how">
@@ -115,23 +105,24 @@
   <h3>Гілки</h3>
   <table>
     <tr><th>Гілка / тег</th><th>Що там</th></tr>
-    <tr><td><code>main</code></td><td>Старт курсу: порожня сцена <code>Maze</code>, налаштований проєкт і <b>усі матеріали на всі 15 уроків</b> (див. «Матеріали й варіанти»).</td></tr>
+    <tr><td><code>main</code></td><td>Старт курсу: порожня сцена <code>Maze</code>, налаштований проєкт і <b>усі матеріали курсу</b> (див. «Матеріали й варіанти»).</td></tr>
     <tr><td><code>lessons</code></td><td>Проєкт дитини. Починається так само, як <code>main</code>. Тут працює тільки дитина, готові точки цю гілку не змінюють.</td></tr>
-    <tr><td><code>lessons-solutions</code></td><td>Готові результати уроків у простих «дитячих» графах. Кожен урок — окремий коміт із тегом <code>lesson-01</code> … <code>lesson-15</code>. Тут же лежить ця сторінка.</td></tr>
+    <tr><td><code>levels-solutions</code></td><td>Готові результати уроків цієї версії курсу в простих «дитячих» графах. Уроки 1–3 — теги <code>lesson-01</code> … <code>lesson-03</code>, далі — <code>v2-lesson-04</code>, <code>v2-lesson-05</code>… Тут же лежить ця сторінка.</td></tr>
+    <tr><td><code>lessons-solutions</code></td><td>Перша версія курсу (один великий лабіринт, 15 уроків) — <a href="v1/">стара сторінка</a>.</td></tr>
   </table>
 
   <h3>Подивитися готовий урок, не чіпаючи проєкт дитини</h3>
   <p>Найпростіше — дивитися знімки на цій сторінці. Щоб відкрити готовий урок у Unity, зробіть окрему копію в сусідній папці й відкрийте її через Unity Hub (перший імпорт займе кілька хвилин):</p>
   <pre><code>cd /home/dz/MazeAdventure
-git worktree add ../MazeAdventure-lesson07 lesson-07
+git worktree add ../MazeAdventure-lesson04 v2-lesson-04
 # прибрати копію потім:
-git worktree remove ../MazeAdventure-lesson07</code></pre>
+git worktree remove ../MazeAdventure-lesson04</code></pre>
 
   <h3>Якщо дитина застрягла</h3>
   <p>Відкрийте знімок графа цього уроку й зберіть вузли разом. Якщо часу немає, можна продовжити з готової точки, а свою роботу дитина збереже у своїй гілці:</p>
   <pre><code>git switch lessons
-git commit -am "Моя робота перед уроком 8"   # зберегти, що є
-git switch -c lessons-from-07 lesson-07       # продовжити з готового уроку 7</code></pre>
+git commit -am "Моя робота перед уроком 5"      # зберегти, що є
+git switch -c lessons-from-04 v2-lesson-04     # продовжити з готового уроку 4</code></pre>
   <p>Матеріали в усіх готових точках повні, тож нічого повертати не треба.</p>
 
   <h3>Як побудована година</h3>
@@ -139,7 +130,7 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
     <div><b>5 хв</b>Пограти в те, що зробили минулого разу</div>
     <div><b>10 хв</b>Показати ціль уроку: «а давай зробимо…»</div>
     <div><b>30 хв</b>Дитина збирає вузли, ви підказуєте</div>
-    <div><b>10 хв</b>Грати, ламати, лагодити. З 10-го уроку — облаштувати нову кімнату</div>
+    <div><b>10 хв</b>Грати, ламати, лагодити. З 4-го уроку — збудувати новий рівень за схемою</div>
     <div><b>5 хв</b>Зберегти (Ctrl+S) і коміт</div>
   </div>
 
@@ -149,7 +140,7 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
     <tr><th>Вид</th><th>Де живе</th><th>Приклади</th></tr>
     <tr><td><b>Object</b></td><td>Компонент Variables на об'єкті</td><td><code>speed</code>, <code>hearts</code> у Player; <code>sound</code> у Coin; <code>color</code> у Key</td></tr>
     <tr><td><b>Scene</b></td><td>Об'єкт <code>VisualScripting SceneVariables</code></td><td><code>coins</code>, <code>startPoint</code>, <code>hasYellow</code>, <code>coinText</code></td></tr>
-    <tr><td><b>Application</b></td><td>Живе між сценами (урок 14)</td><td><code>hero</code></td></tr>
+    <tr><td><b>Application</b></td><td>Живе між сценами, тобто між рівнями (урок 4)</td><td><code>coins</code>, <code>coinsAtStart</code></td></tr>
   </table>
 
   <h3>Правила, яких тримаємося</h3>
@@ -159,6 +150,9 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
     <li>«Дитячий» вигляд графа: одна лінія керування зліва направо, значення знизу-зліва, дроти не перехрещуються.</li>
     <li>Після кожного кроку консоль (Console) має бути чистою: без червоних і жовтих рядків. Кожну готову точку перевірено ботом у Play Mode.</li>
     <li>Кімната — 18 × 10 клітинок, камера Orthographic Size = 5. Клітинка = 1 одиниця, тож центри клітинок мають координати x.5.</li>
+    <li>Кожен рівень — окрема сцена (<code>Level1</code>, <code>Level2</code>…). Новий рівень = копія сцени <code>LevelTemplate</code>, стіни за схемою, предмети — готові префаби.</li>
+    <li>Один предмет робить одну справу. Колір пов'язує причину й наслідок: червона кнопка відчиняє червоні ворота.</li>
+    <li>Зробив щось не так (ящик застряг) — <b>R</b>: рівень почнеться заново, монет — як на початку рівня.</li>
   </ul>
 </section>
 
@@ -171,13 +165,14 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
   <p>5 кольорів, у кожного: стоїть (Front), іде (Walk1/2), лізе вгору (Climb1/2), отримав удар (Hit), присів (Duck).</p>
   <figure><img src="img/mat/player.webp" alt="Герої" loading="lazy"></figure>
   <h3>Плитки — <code>Assets/Sprites/Tiles</code></h3>
-  <p>Підлога (Grass, Sand, Dirt, Snow, Ground…), стіни (Bricks, BricksBrown, Stone, Block*), прикраси (Bush, Mushroom, Torch, Rock). Усі вже є в палітрі <code>MazePalette</code> (урок 2).</p>
+  <p>Підлога (Grass, Sand, Dirt, Snow, Ground…), стіни (Bricks, BricksBrown, Stone, Block*, тріснута BricksCracked), прикраси згори (Bush, Rock, GrassTuft). Готові прикраси-префаби лежать у <code>Assets/Decor</code>: кущ і камінь не пускають героя, травичка — просто малюнок.</p>
   <figure><img src="img/mat/tiles.webp" alt="Плитки" loading="lazy"></figure>
   <h3>Предмети — <code>Assets/Sprites/Items</code></h3>
-  <p>Монети, ключі й замки 4 кольорів, кнопки, двері, прапорці, самоцвіти, пилка.</p>
+  <p>Монети, ключі й замки, кнопки й важелі 4 кольорів, бомби, шипи, прапорець-вихід, самоцвіти, пилка. Усі предмети з видом згори; ті, що «стоять» на землі (важіль, бомба, бочка), намальовані трохи під кутом і з тінню вправо-вниз — світло падає зліва згори.</p>
+  <div class="note">Предмети, намальовані збоку (кактус, гриби, паркан, табличка, смолоскип, двері, гиря), у цій версії прибрано: у грі з виглядом згори вони ніби висять у повітрі. Кнопки, важелі, бочку, шипи, прапорець, бомбу, кущ, камінь і травичку намальовано для курсу в стилі Kenney.</div>
   <figure><img src="img/mat/items.webp" alt="Предмети" loading="lazy"></figure>
   <h3>Пастки — <code>Assets/Sprites/Traps</code></h3>
-  <p>У курсі дві пастки: пилка (<code>Items/Saw</code>) і яма (<code>Traps/Pit</code>). Яму намальовано спеціально для курсу в стилі Kenney: шипи й лава з набору показані збоку й не пасують до виду згори. Інші варіанти з безкоштовних наборів Kenney: маленька яма, лазер, вертушка, масло, вогонь, колючі кулі, метеорит.</p>
+  <p>Нові: вибухова бочка (<code>Traps/BarrelRed</code>) і яма із засипаним ящиком (<code>Traps/PitFilled</code>). Пастки: пилка (<code>Items/Saw</code>) і яма (<code>Traps/Pit</code>). Яму намальовано спеціально для курсу в стилі Kenney: шипи й лава з набору показані збоку й не пасують до виду згори. Інші варіанти з безкоштовних наборів Kenney: маленька яма, лазер, вертушка, масло, вогонь, колючі кулі, метеорит.</p>
   <figure><img src="img/traps-preview.png" alt="Пастки" loading="lazy"></figure>
   <h3>Вороги — <code>Assets/Sprites/Enemies</code></h3>
   <figure><img src="img/mat/enemies.webp" alt="Вороги" loading="lazy"></figure>
@@ -260,273 +255,93 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
 </section>
 
 <section id="l4">
-  <h2><span class="n">4</span>Герой оживає</h2>
-  <p class="goal">Ціль: герой перебирає ногами, коли йде; дивиться вліво або вправо; спиною, коли йде вгору; обличчям, коли стоїть.</p>
-  <div class="tags"><span class="tag">Animation</span><span class="tag">Animator</span><span class="tag">Bool-параметри</span><span class="tag">Flip X</span><span class="tag">Expose</span></div>
-  <h3>Анімації</h3>
+  <h2><span class="n">4</span>Рівні: прапорець «далі» і R — заново</h2>
+  <p class="goal">Ціль: у кімнаті майорить зелений прапорець. Торкнувся — відкривається новий рівень, а зібрані монети не зникають. Ящик застряг? Натисни <b>R</b>, і рівень почнеться спочатку. Наприкінці дитина сама будує рівень 2 за схемою.</p>
+  <div class="tags"><span class="tag">≈ 2 заняття</span><span class="tag">префаби</span><span class="tag">Application-змінні</span><span class="tag">Load Scene</span><span class="tag">Build Profiles</span><span class="tag">анімація прапорця</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком (у кожної дитини він трохи свій):
+    <ul>
+      <li>Сцена називається <code>Maze</code> (Project → <code>Assets/Scenes</code>).</li>
+      <li>У героя Tag = <code>Player</code> і є компонент <b>Audio Source</b> (з уроку 3).</li>
+      <li>Монетка — префаб <code>Coin</code> зі змінною <code>sound</code>, а її граф додає монету й знищує монетку.</li>
+      <li>Ящики: якщо дитина вже додала їм <b>Rigidbody 2D</b> і їх можна штовхати — чудово, так і має бути. Якщо ні, додати: Gravity Scale 0, Linear Damping 20, Constraints → Freeze Rotation Z.</li>
+      <li>Тайлмап підлоги може зватися <code>Floor</code> або <code>Ground</code> — неважливо.</li>
+      <li>З палітри зникли кактус, гриби, паркан, смолоскип: ці плитки намальовані збоку, їх прибрали. Нові кущ, камінь і травичка — готові префаби в <code>Assets/Decor</code>.</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Монети, що живуть між рівнями</h3>
   <ol>
-    <li>Виділити Player → Window → Animation → Create: <code>Assets/Animations/PlayerIdle</code> (один кадр <code>Green_Front</code>).</li>
-    <li>Ще два кліпи: <code>PlayerWalk</code> (<code>Green_Walk1</code>, <code>Green_Walk2</code>) і <code>PlayerUp</code> (<code>Green_Climb1</code>, <code>Green_Climb2</code>), Samples = 8.</li>
-    <li>В Animator <code>Player</code>: параметри Bool <code>walking</code> і <code>up</code>. З <b>Any State</b>: у Up, якщо up; у Walk, якщо walking і не up; в Idle, якщо не walking. Has Exit Time вимкнено, Duration 0.</li>
+    <li>Перейменувати сцену <code>Maze</code> на <code>Level1</code> (виділити в Project, F2).</li>
+    <li>Відкрити будь-який граф → панель <b>Blackboard</b> → вкладка <b>App</b> (Application). Додати дві змінні: <code>coins</code> і <code>coinsAtStart</code>, обидві Integer = 0. Scene-змінні <code>coins</code> і <code>coinText</code> з уроку 3 видалити.</li>
+    <li>Граф <code>Coin</code>: у вузлах Get/Set Variable для <code>coins</code> вибрати <b>Application</b> замість Scene. Вузли з текстом прибрати — напис тепер оновлює HUD.</li>
   </ol>
-  <h3>Граф <code>Player</code>, групи «Анімація» і «Поворот»</h3>
-  <div class="chain"><span class="ev">On Update</span><i>→</i><span>Set Bool «walking» = |швидкість| > 0.1</span><i>→</i><span>Set Bool «up» = швидкість.y > 0.1</span></div>
-  <div class="chain"><span class="ev">On Update</span><i>→</i><span>If |швидкість.x| > 0.1</span><i>→</i><span>Set Flip X = швидкість.x &lt; 0</span></div>
-  <figure><img src="img/l04-graph.png" alt="Граф анімації" loading="lazy"></figure>
-  <div class="note">Швидкість — це <code>Get Linear Velocity</code> → <code>Expose</code> (дає x, y і magnitude). У Expose зніміть галочку «Static», щоб не заважали зайві виходи. Y-сортування не потрібне: стіни пласкі, а герой завжди малюється зверху (Order 10).</div>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player» + If</span><i>→</i><span>Play One Shot</span><i>→</i><span>Set coins (App) = coins + 1</span><i>→</i><span>Destroy (This)</span></div>
+  <figure><img src="img/v2-l04-coin.png" alt="Граф монетки" loading="lazy"></figure>
+  <ol start="4">
+    <li><code>Canvas</code> перейменувати на <code>HUD</code>. Додати йому Variables: <code>coinText</code> (Text) = <code>CoinText</code>, і Script Machine з новим графом <code>HUD</code>.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Start</span><i>→</i><span>Set coinsAtStart (App) = coins</span></div>
+  <div class="chain"><span class="ev">On Update</span><i>→</i><span>Set Text (coinText) = «Монети: » + coins</span></div>
+  <figure><img src="img/v2-l04-hud.png" alt="Граф HUD" loading="lazy"></figure>
+  <div class="note">Чому монети не губляться: Scene-змінні живуть тільки в одній сцені, а Application-змінні — у всій грі, тож переходять з рівня на рівень. <code>coinsAtStart</code> запам'ятовує, скільки монет було, коли рівень почався.</div>
+  <ol start="5">
+    <li>Перетягнути з Hierarchy у <code>Assets/Prefabs</code>: <code>Player</code>, <code>Main Camera</code>, <code>HUD</code> і один ящик (назвати префаб <code>Crate</code>). Тепер усі рівні братимуть їх звідси, а зміна в префабі оновить усі рівні одразу.</li>
+  </ol>
+
+  <h3>Заняття 2. Прапорець, R і новий рівень</h3>
+  <ol start="6">
+    <li>Порожній об'єкт <code>Exit</code>: Sprite Renderer зі спрайтом <code>Items/FlagGreen1</code> (Order in Layer 10), <b>Box Collider 2D</b> з <b>Is Trigger</b>, розмір 0.6 × 0.8.</li>
+    <li>Анімація: виділити <code>Exit</code>, Window → Animation → Animation → Create, назвати <code>Flag</code>. Перетягнути у вікно анімації спрайти <code>FlagGreen1</code> і <code>FlagGreen2</code>, Samples = 4. Прапорець майорить.</li>
+    <li>Граф <code>Exit</code>: торкнувся гравець → номер цієї сцени + 1. Якщо такого рівня немає (дійшли до кінця списку), відкрити перший, інакше — наступний.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player» + If</span><i>→</i><span>If (номер + 1 = кількість сцен)</span><i>→</i><span>Load Scene 0 <small>/</small> Load Scene (номер + 1)</span></div>
+  <figure><img src="img/v2-l04-exit.png" alt="Граф прапорця" loading="lazy"></figure>
+  <ol start="9">
+    <li><code>Exit</code> — теж у префаби. Поставити прапорець у вільну клітинку кімнати.</li>
+    <li>Клавіша <b>R</b> уже є в Input Actions (дія <code>Restart</code>). У граф <code>Player</code> — нова група: монети як на початку рівня, і ця ж сцена заново.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Input System Event Button (Restart, On Pressed)</span><i>→</i><span>Set coins (App) = coinsAtStart</span><i>→</i><span>Load Scene (ім'я цієї сцени)</span></div>
+  <figure><img src="img/v2-l04-restart.png" alt="Клавіша R" loading="lazy"></figure>
+  <ol start="11">
+    <li>Шаблон: <code>Level1</code> → Ctrl+D → перейменувати на <code>LevelTemplate</code>. У ньому стерти все всередині кімнати (гумкою в Tile Palette, монетки й ящики видалити), лишити рамку зі стін, героя, HUD і прапорець.</li>
+    <li><code>LevelTemplate</code> → Ctrl+D → <code>Level2</code>. Намалювати рівень за схемою: стіни пензликом, монетки, ящики й прикраси (<code>Assets/Decor</code>) — перетягнути префаби в клітинки.</li>
+  </ol>
+  <figure><img src="img/v2-l04-scheme.png" alt="Схема рівня 2" loading="lazy"><figcaption>Схема рівня 2: рядки й стовпці пронумеровано, кожна клітинка — одна одиниця</figcaption></figure>
+  <ol start="13">
+    <li>File → <b>Build Profiles</b> → Scene List: додати <code>Level1</code>, потім <code>Level2</code>. Порядок у списку = порядок рівнів.</li>
+    <li>Грати з <code>Level1</code>: зібрати монетки → прапорець → рівень 2, монети на місці. Натиснути R — рівень 2 заново, монет стільки ж, скільки було на його початку. Прапорець рівня 2 веде знову на рівень 1.</li>
+  </ol>
+  <figure><img src="img/v2-l04-level2.png" alt="Рівень 2 у грі" loading="lazy"></figure>
+  <div class="note">Для батьків: шлях до прапорця — вниз через прохід у 7-му рядку (5-й стовпець), праворуч по 8-му рядку і вгору через 7-й рядок біля правої стіни. Ящики тут ще не головоломка, а знайомство: їх можна штовхати, і якщо ящик закрив прохід — R.</div>
 </section>
 
-<section id="l5">
-  <h2><span class="n">5</span>Пастки: пилка й яма</h2>
-  <p class="goal">Ціль: крутиться пилка, а в підлозі темніють ями. Зачепив пилку чи впав у яму — повертаєшся на вхід у кімнату.</p>
-  <div class="tags"><span class="tag">Vector2-змінна</span><span class="tag">Set Position</span><span class="tag">запис анімації</span><span class="tag">один граф на два префаби</span></div>
-  <h3>Сцена</h3>
-  <ol>
-    <li>Префаб <code>Saw</code>: спрайт <code>Items/Saw</code>, Circle Collider 2D (тригер, 0.4), Animator з кліпом <code>SawSpin</code>: Rotation Z від 0 до −360 за 1 секунду (Loop Time). Записати двома ключами у вікні Animation.</li>
-    <li>Префаб <code>Pit</code>: спрайт <code>Traps/Pit</code>, Circle Collider 2D (тригер, радіус 0.3 — щоб падати, лише коли наступив у саму яму), Order −5.</li>
-    <li>Порожній <code>Traps</code>: дві пилки й три ями.</li>
-    <li>Scene-змінна <code>startPoint</code> (Vector 2) = (−7.5, −0.5) — точка входу.</li>
-  </ol>
-  <h3>Граф <code>Trap</code> (і на Saw, і на Pit)</h3>
-  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player»</span><i>→</i><span>If</span><i>→</i><span>Set Position (Rigidbody 2D героя) = startPoint</span><i>→</i><span>Play One Shot (sound)</span></div>
-  <figure><img src="img/l05-graph.png" alt="Граф пастки" loading="lazy"></figure>
-  <figure><img src="img/l05-room.png" alt="Пилки й ями" loading="lazy"></figure>
-  <div class="note">Один граф на два різні префаби: пилка й яма поводяться однаково. Інші варіанти пасток — у «Матеріалах». У 8-му уроці граф <code>Trap</code> стане ще коротшим.</div>
-</section>
-
-<section id="l6">
-  <h2><span class="n">6</span>Ключ і замок</h2>
-  <p class="goal">Ціль: ключ підбирається, і його іконка з'являється в кутку. Замок відчиняється тільки тому, у кого є ключ.</p>
-  <div class="tags"><span class="tag">Bool-змінна</span><span class="tag">If з умовою</span><span class="tag">On Collision Enter 2D</span><span class="tag">Set Active</span></div>
-  <h3>Сцена й змінні</h3>
-  <ol>
-    <li>Стінами на <code>Walls</code> закрити праву нижню частину кімнати («сховище»), залишивши один прохід на клітинці (4.5, −1.5).</li>
-    <li>Префаб <code>Key</code>: <code>Items/KeyYellow</code>, Box Collider 2D (тригер), <code>sound</code> = Magic. Поставити в (−5.5, 1.5).</li>
-    <li><code>Lock</code> у проході: <code>Items/LockYellow</code>, звичайний (не тригер) Box Collider 2D, <code>sound</code> = Unlock.</li>
-    <li>Image <code>KeyIcon</code> під лічильником монет, схована (галочка знята).</li>
-    <li>Scene-змінні: <code>hasKey</code> (Boolean) = false, <code>keyIcon</code> = KeyIcon.</li>
-  </ol>
-  <h3>Графи <code>Key</code> і <code>Lock</code></h3>
-  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>Play One Shot</span><i>→</i><span>Set hasKey = true</span><i>→</i><span>Set Active (keyIcon, ✓)</span><i>→</i><span>Destroy</span></div>
-  <figure><img src="img/l06-key.png" alt="Граф ключа" loading="lazy"></figure>
-  <div class="chain"><span class="ev">On Collision Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>If hasKey</span><i>→</i><span>Play One Shot</span><i>→</i><span>Destroy</span></div>
-  <figure><img src="img/l06-lock.png" alt="Граф замка" loading="lazy"></figure>
-  <figure><img src="img/l06-room.png" alt="Ключ і замок" loading="lazy"></figure>
-  <div class="note">Замок — <b>не</b> тригер, бо він має тримати героя. Тому подія інша: <code>On Collision Enter 2D</code>.</div>
-</section>
-
-<section id="l7">
-  <h2><span class="n">7</span>Скарб і «ПЕРЕМОГА!»</h2>
-  <p class="goal">Ціль: у сховищі лежить червоний самоцвіт. Торкнувся — конфеті, звук, «ПЕРЕМОГА!», а за 3 секунди гра починається знову. Це перша закінчена міні-гра: дайте пограти родині!</p>
-  <div class="tags"><span class="tag">Particle System</span><span class="tag">корутина</span><span class="tag">Wait For Seconds</span><span class="tag">Load Scene</span></div>
-  <h3>Сцена</h3>
-  <ol>
-    <li><code>Treasure</code>: <code>Items/GemRed</code>, Scale 1.3, Circle Collider 2D (тригер), <code>sound</code> = Gem.</li>
-    <li>Дочірній <b>Particle System</b> <code>Confetti</code>: без Looping і Play On Awake, Burst 90, Start Speed 3–7, Size 0.22–0.45, Gravity 0.6, випадкові кольори, матеріал <code>ParticlesUnlit</code>, Order 30. Змінна <code>confetti</code> = Confetti.</li>
-    <li>Text <code>WinText</code> «ПЕРЕМОГА!» (160, жовтий), схований; Scene-змінна <code>winText</code>.</li>
-  </ol>
-  <h3>Граф <code>Treasure</code></h3>
-  <p>У події <code>On Trigger Enter 2D</code> поставити галочку <b>Coroutine</b> — інакше <code>Wait For Seconds</code> не працює.</p>
-  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>Play One Shot</span><i>→</i><span>Set Active (winText, ✓)</span><i>→</i><span>Play (confetti)</span><i>→</i><span>Wait For Seconds 3</span><i>→</i><span>Load Scene «Maze»</span></div>
-  <figure><img src="img/l07-graph.png" alt="Граф скарбу" loading="lazy"></figure>
-  <figure><img src="img/l07-win.png" alt="Перемога" loading="lazy"></figure>
-</section>
-
-<section id="l8">
-  <h2><span class="n">8</span>Три серця</h2>
-  <p class="goal">Ціль: у кутку три серця. Пастка забирає одне, герой на секунду стає напівпрозорим і невразливим. Нуль сердець — «ГРУ СКІНЧЕНО».</p>
-  <div class="tags"><span class="tag">Custom Event</span><span class="tag">Trigger Custom Event</span><span class="tag">число керує інтерфейсом</span><span class="tag">Get Child</span></div>
-  <h3>Сцена й змінні</h3>
-  <ol>
-    <li>Під Canvas порожній <code>Hearts</code> у правому верхньому куті, у ньому три Image <code>Heart1</code>…<code>Heart3</code> зі спрайтом <code>UI/Heart</code>.</li>
-    <li>Text <code>GameOverText</code> «ГРУ СКІНЧЕНО» (червоний, схований).</li>
-    <li>Змінні Player: <code>hearts</code> = 3, <code>invincible</code> = false, <code>hurtSound</code> = Hurt. Scene: <code>heartsUI</code> (Transform Hearts), <code>gameOverText</code>.</li>
-    <li>Зі Saw і Pit прибрати змінну <code>sound</code>: звук удару тепер у героя.</li>
-  </ol>
-  <h3>Граф <code>Trap</code> стає коротким</h3>
-  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>Trigger Custom Event «Hurt» (кому: collider)</span></div>
-  <figure><img src="img/l08-trap.png" alt="Граф пастки" loading="lazy"></figure>
-  <h3>Граф <code>Player</code>, група «Удар»</h3>
-  <p>Подія <code>Custom Event «Hurt»</code> з галочкою <b>Coroutine</b>:</p>
-  <div class="chain"><span class="ev">Custom Event «Hurt»</span><i>→</i><span>If invincible (False →)</span><i>→</i><span>hearts = hearts − 1</span><i>→</i><span>Set Active (heartsUI.Get Child(hearts), ✗)</span><i>→</i><span>Play One Shot (hurtSound)</span><i>→</i><span>Set Position = startPoint</span><i>→</i><span>If hearts ≤ 0</span></div>
-  <div class="chain"><i>True →</i><span>Set Active (gameOverText, ✓)</span><i>→</i><span>Wait 2</span><i>→</i><span>Load Scene «Maze»</span></div>
-  <div class="chain"><i>False →</i><span>invincible = true</span><i>→</i><span>Set Color (1, 1, 1, 0.4)</span><i>→</i><span>Wait 1</span><i>→</i><span>Set Color білий</span><i>→</i><span>invincible = false</span></div>
-  <figure><img src="img/l08-graph.png" alt="Група Удар" loading="lazy"></figure>
-  <figure><img src="img/l08-hearts.png" alt="Два серця й напівпрозорий герой" loading="lazy"><figcaption>Після удару: два серця, герой напівпрозорий і знову на вході</figcaption></figure>
-  <div class="note">Головна ідея уроку: усе, що шкодить, лише каже героєві «Hurt». Що буде далі (серця, звук, мигання), вирішує сам герой в одному місці. Бджола в наступному уроці просто скористається тим самим графом <code>Trap</code>.</div>
-  <div class="note">Чому <code>Get Child(hearts)</code>? Після удару hearts = 2, а серця мають номери 0, 1, 2. Тож гасимо саме серце номер 2 — останнє.</div>
-</section>
-
-<section id="l9">
-  <h2><span class="n">9</span>Бджола</h2>
-  <p class="goal">Ціль: бджола махає крилами й літає вгору-вниз поперек проходу. Торкнувся — мінус серце. Треба вгадати момент і проскочити.</p>
-  <div class="tags"><span class="tag">вікно Animation</span><span class="tag">запис ключових кадрів</span><span class="tag">дочірній об'єкт</span><span class="tag">повторне використання графа</span></div>
-  <h3>Сцена</h3>
-  <ol>
-    <li>Виділити спрайти <code>Enemies/Bee1</code> і <code>Bee2</code> й перетягнути разом у сцену. Unity сам зробить об'єкт з анімацією крил. Перейменувати об'єкт на <code>Body</code>, кліп — <code>BeeWings</code>.</li>
-    <li>На <code>Body</code>: Order 20, Circle Collider 2D (тригер, 0.35), Script Machine з графом <b><code>Trap</code></b>.</li>
-    <li>Порожній <code>Bee</code> у (−1.5, 1), <code>Body</code> зробити його дитиною.</li>
-    <li>Виділити <code>Bee</code> → Animation → Create <code>BeeFly</code>. Натиснути запис (червоне коло) і поставити три ключі для <code>Body</code>: 0 с — y = −2.5, 2 с — y = 2.5, 4 с — y = −2.5.</li>
-    <li>Перетягнути <code>Bee</code> у <code>Prefabs</code>: знадобиться в нових кімнатах.</li>
-  </ol>
-  <figure><img src="img/l09-anim.png" alt="Вікно Animation" loading="lazy"><figcaption>BeeFly: три ключі позиції Body</figcaption></figure>
-  <figure><img src="img/l09-bee.png" alt="Бджола" loading="lazy"></figure>
-  <div class="note">Навіщо порожній <code>Bee</code>? Анімація рухає <code>Body</code> відносно батька. Тож префаб можна поставити будь-де, і бджола літатиме там, а не стрибне в точку, де її записали.</div>
-  <div class="note">Експеримент: зробити політ горизонтальним (ключі по x) і додати Flip X у кліп, щоб бджола дивилася, куди летить.</div>
-</section>
-
-<section id="l10">
-  <h2><span class="n">10</span>Друга кімната</h2>
-  <p class="goal">Ціль: зі сховища є прохід праворуч у нову піщану кімнату. Камера стрибає туди, а після удару герой з'являється вже на вході нової кімнати.</p>
-  <div class="tags"><span class="tag">зона-тригер</span><span class="tag">камера як змінна</span><span class="tag">Vector3</span><span class="tag">один граф для всіх кімнат</span></div>
-  <h3>Сцена</h3>
-  <ol>
-    <li>Намалювати <code>Room2</code> праворуч (x від 9 до 27): підлога <code>Sand</code>, стіни <code>BricksBrown</code>. Стерти стіну на (8.5, −2.5) — двері зі сховища.</li>
-    <li>Порожній <code>Rooms</code>, у ньому <code>Room1</code> у (0, 0) і <code>Room2</code> у (18, 0): Box Collider 2D 18 × 10, <b>Is Trigger</b>.</li>
-    <li>Variables кімнати: <code>cameraPos</code> (Vector 3) = (0, 0, −10) / (18, 0, −10); <code>start</code> (Vector 2) = (−7.5, −0.5) / (10.5, −2.5).</li>
-    <li>Scene-змінна <code>camera</code> (Transform) = Main Camera.</li>
-    <li>Скарб перенести в центр <code>Room2</code>, туди ж монети, пилку й другу бджолу.</li>
-  </ol>
-  <h3>Граф <code>Room</code></h3>
-  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>Set Position (camera) = cameraPos</span><i>→</i><span>Set startPoint = start</span></div>
-  <figure><img src="img/l10-graph.png" alt="Граф кімнати" loading="lazy"></figure>
-  <figure><img src="img/l10-room2.png" alt="Друга кімната" loading="lazy"></figure>
-  <div class="note">z камери = −10, інакше вона опиниться в площині спрайтів і нічого не побачить. З цього уроку останні 10 хвилин — облаштувати нову кімнату: монети, пастки, прикраси.</div>
-</section>
-
-<section id="l11">
-  <h2><span class="n">11</span>Житель</h2>
-  <p class="goal">Ціль: біля входу стоїть рожевий житель. Підійди й натисни <kbd>E</kbd> — знизу з'явиться панель з його словами. Коли ключ уже є, він каже інше.</p>
-  <div class="tags"><span class="tag">Interact (E)</span><span class="tag">On Trigger Exit 2D</span><span class="tag">Select</span><span class="tag">показати/сховати панель</span></div>
-  <h3>Сцена й змінні</h3>
-  <ol>
-    <li><code>Villager</code> у (−7.5, 1.5): спрайт <code>Player/Pink_Front</code>; Circle Collider 2D (0.3, щоб не пройти крізь нього) і другий Circle Collider 2D — <b>тригер</b> радіусом 1.3 («зона розмови»).</li>
-    <li>Variables жителя: <code>near</code> = false; <code>hello</code> = «Привіт! Ключ лежить десь поруч. Знайди його!»; <code>hint</code> = «О, в тебе ключ! Жовтий замок — праворуч, за ямами.»</li>
-    <li>Під Canvas: Image <code>TalkPanel</code> унизу (темна, напівпрозора), у ній Image <code>Face</code> і Text <code>TalkText</code>. Панель схована.</li>
-    <li>Scene-змінні: <code>talkPanel</code>, <code>talkText</code>, <code>player</code> (GameObject Player).</li>
-  </ol>
-  <h3>Граф <code>Villager</code></h3>
-  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>Set near = true</span></div>
-  <div class="chain"><span class="ev">On Trigger Exit 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>Set near = false</span><i>→</i><span>Set Active (talkPanel, ✗)</span></div>
-  <figure><img src="img/l11-near.png" alt="Зона розмови" loading="lazy"></figure>
-  <div class="chain"><span class="ev">On Input System Event Button (Interact, On Pressed; Target = player)</span><i>→</i><span>If near</span><i>→</i><span>Set Text = Select(hasKey: hint / hello)</span><i>→</i><span>Set Active (talkPanel, ✓)</span></div>
-  <figure><img src="img/l11-graph.png" alt="Розмова" loading="lazy"></figure>
-  <figure><img src="img/l11-talk.png" alt="Панель розмови" loading="lazy"></figure>
-  <div class="note">Кнопки «слухає» компонент Player Input, а він є тільки на героєві. Тому в події клавіші <b>Target</b> = Scene-змінна <code>player</code>. Без цього житель не почує E.</div>
-  <div class="note">Експеримент: дитина пише свої репліки жителя. Можна записати їх своїм голосом (Audio Source на жителі) — так у гри з'являється справжній характер.</div>
-</section>
-
-<section id="l12">
-  <h2><span class="n">12</span>Кольорові ключі</h2>
-  <p class="goal">Ціль: є жовтий і синій ключі та замки. Синій замок закриває скарб у другій кімнаті. Префаб ключа й замка один, колір — просто текст у змінній.</p>
-  <div class="tags"><span class="tag">ім'я змінної з тексту</span><span class="tag">Concat</span><span class="tag">Transform Find</span><span class="tag">префаб із варіантами</span></div>
-  <h3>Сцена й змінні</h3>
-  <ol>
-    <li>У префаб <code>Key</code> додати змінну <code>color</code> (String) = <code>Yellow</code>. Із <code>Lock</code> теж зробити префаб, із <code>color</code> і <code>sound</code>.</li>
-    <li>Ключі в порожньому <code>Keys</code>, замки — у <code>Locks</code>. У синіх копій поміняти спрайт (<code>KeyBlue</code>, <code>LockBlue</code>) і <code>color</code> = <code>Blue</code>.</li>
-    <li>Синій замок — у вхід до скарбу в <code>Room2</code> (17.5, −2.5; поруч одну клітинку замурувати). Синій ключ — у правому нижньому куті <code>Room2</code>, під бджолою.</li>
-    <li>Під Canvas порожній <code>Keys</code> з чотирма Image, які називаються <b>точно як кольори</b>: <code>Yellow</code>, <code>Blue</code>, <code>Green</code>, <code>Red</code>. Усі сховані. Стару <code>KeyIcon</code> видалити.</li>
-    <li>Scene-змінні: прибрати <code>hasKey</code> і <code>keyIcon</code>; додати <code>hasYellow</code>, <code>hasBlue</code>, <code>hasGreen</code>, <code>hasRed</code> = false і <code>keysUI</code> (Transform Keys).</li>
-    <li>У графі жителя замінити <code>hasKey</code> на <code>hasYellow</code>.</li>
-  </ol>
-  <h3>Графи <code>Key</code> і <code>Lock</code></h3>
-  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>Play One Shot</span><i>→</i><span>Set Variable (Scene, ім'я = «has» + color) = true</span><i>→</i><span>Set Active (keysUI.Find(color), ✓)</span><i>→</i><span>Destroy</span></div>
-  <figure><img src="img/l12-key.png" alt="Граф ключа" loading="lazy"></figure>
-  <div class="chain"><span class="ev">On Collision Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>If Get Variable (Scene, ім'я = «has» + color)</span><i>→</i><span>Play One Shot</span><i>→</i><span>Destroy</span></div>
-  <figure><img src="img/l12-lock.png" alt="Граф замка" loading="lazy"></figure>
-  <figure><img src="img/l12-room2.png" alt="Синій замок і ключ" loading="lazy"></figure>
-  <div class="note">Фокус уроку: у вузлів Get/Set Variable назву змінної можна не вибирати зі списку, а <b>подати дротом</b>. «has» + «Blue» = «hasBlue». Якщо це складно, простий запасний шлях — окремий Bool для кожного кольору й окремий граф.</div>
-</section>
-
-<section id="l13">
-  <h2><span class="n">13</span>Ящик, кнопка й таємна кімната</h2>
-  <p class="goal">Ціль: синій ключ закрито червоними воротами. Треба заштовхати ящик на червону кнопку — ворота зникнуть. А ще у верхній стіні першої кімнати є несправжня цеглина, і за нею — таємна золота кімната з серцем із монет.</p>
-  <div class="tags"><span class="tag">фізика: штовхаємо ящик</span><span class="tag">власний Tag</span><span class="tag">GameObject-змінна</span><span class="tag">Custom Event іншому об'єкту</span></div>
-  <h3>Ящик, кнопка, ворота</h3>
-  <ol>
-    <li>Tags and Layers → додати тег <code>Crate</code>. Ящик з уроку 1 перенести в (21.5, −1.5) у <code>Room2</code>, Tag = Crate, додати <b>Rigidbody 2D</b>: Gravity 0, Linear Damping 10 (щоб не ковзав), Freeze Rotation.</li>
-    <li><code>Gate</code> у (24.5, −3.5): спрайт <code>Tiles/BlockRed</code>, Box Collider 2D. Над синім ключем (25.5, −2.5) домалювати стіну.</li>
-    <li><code>Button</code> у (21.5, −3.5): <code>Items/ButtonRed</code>, Order −5, маленький тригер 0.5 × 0.5, Audio Source. Змінні: <code>pressed</code> (Sprite) = ButtonRedPressed, <code>sound</code> = Click, <code>gate</code> (GameObject) = Gate.</li>
-  </ol>
-  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Crate» + If</span><i>→</i><span>Set Sprite = pressed</span><i>→</i><span>Play One Shot</span><i>→</i><span>Trigger Custom Event «Open» (кому: gate)</span></div>
-  <figure><img src="img/l13-button.png" alt="Граф кнопки" loading="lazy"></figure>
-  <div class="chain"><span class="ev">Custom Event «Open»</span><i>→</i><span>Set Active (✗)</span></div>
-  <figure><img src="img/l13-gate.png" alt="Граф воріт" loading="lazy"></figure>
-  <figure><img src="img/l13-puzzle.png" alt="Ящик, кнопка й ворота" loading="lazy"><figcaption>Ящик треба заштовхати вниз на кнопку</figcaption></figure>
-  <h3>Таємна кімната</h3>
-  <ol>
-    <li>Над першою кімнатою (y від 5 до 15) намалювати <code>Room3</code>: підлога <code>Snow</code>, стіни <code>BlockYellow</code>, прохід знизу на x = −3.5.</li>
-    <li>У верхній стіні першої кімнати стерти плитку на (−3.5, 4.5) і поставити туди <code>FakeWall</code>: просто спрайт <code>Tiles/Bricks</code> <b>без колайдера</b>, Order 11 — щоб герой «зникав» у стіні.</li>
-    <li>У <code>Rooms</code> додати <code>Room3</code> (0, 10) з тим самим графом <code>Room</code>: <code>cameraPos</code> = (0, 10, −10), <code>start</code> = (−3.5, 6.5).</li>
-    <li>Викласти серце з 14 монет.</li>
-  </ol>
-  <figure><img src="img/l13-secret.png" alt="Таємна кімната" loading="lazy"></figure>
-  <div class="note">Хай дитина сама вигадає, як натякнути на таємницю: житель каже «у стінах бувають секрети», або біля стіни лежить монетка.</div>
-</section>
-
-<section id="l14">
-  <h2><span class="n">14</span>Меню, музика й вибір героя</h2>
-  <p class="goal">Ціль: гра починається з меню. Обираєш одного з п'яти героїв і граєш саме ним. Грає музика. Після перемоги — назад у меню.</p>
-  <div class="tags"><span class="tag">друга сцена</span><span class="tag">Application-змінна</span><span class="tag">On Button Click</span><span class="tag">Animator Override Controller</span><span class="tag">Build Settings</span></div>
-  <h3>Герої</h3>
-  <ol>
-    <li>Для кожного кольору, крім зеленого: Create → <b>Animator Override Controller</b> (<code>Assets/Animations/Heroes/Pink</code> тощо), Controller = <code>Player</code>.</li>
-    <li>Зробити три кліпи героя (як в уроці 4: <code>PinkIdle</code>, <code>PinkWalk</code>, <code>PinkUp</code>) і вставити їх навпроти <code>PlayerIdle</code>, <code>PlayerWalk</code>, <code>PlayerUp</code>. Можна почати з одного героя, решту — вдома.</li>
-    <li>У Player змінні з іменами кольорів: <code>Green</code> = Player.controller, <code>Beige</code>, <code>Pink</code>, <code>Purple</code>, <code>Yellow</code> = свої override-контролери.</li>
-    <li>Blackboard → <b>App</b>: змінна <code>hero</code> (String) = <code>Green</code>.</li>
-  </ol>
-  <h3>Граф <code>Player</code>, група «Герой»</h3>
-  <div class="chain"><span class="ev">On Start</span><i>→</i><span>Set Runtime Animator Controller = Get Variable (Object, ім'я = hero)</span></div>
-  <figure><img src="img/l14-hero.png" alt="Група Герой" loading="lazy"></figure>
-  <div class="note">Той самий фокус, що з ключами: ім'я змінної приходить дротом. hero = «Pink» → беремо змінну <code>Pink</code> → рожевий контролер.</div>
-  <h3>Сцена <code>Menu</code></h3>
-  <ol>
-    <li>File → New Scene, зберегти як <code>Assets/Scenes/Menu</code>.</li>
-    <li>Canvas: фон <code>Backgrounds/Hills</code> (Aspect Ratio Fitter = Envelope Parent), заголовок «ПРИГОДА В ЛАБІРИНТІ», «Обери героя:».</li>
-    <li>П'ять кнопок (UI → Button) у порожньому <code>Heroes</code>, назви <code>Green</code>, <code>Beige</code>…; на кожній картинка героя й підпис. Змінна кнопки <code>hero</code> = свій колір.</li>
-    <li><b>EventSystem</b> з модулем <b>Input System UI Input Module</b> (Unity запропонує замінити старий модуль — погодитися).</li>
-    <li>Об'єкт <code>Music</code>: Audio Source з <code>Music/Menu</code>, Loop, Play On Awake, Volume 0.35. Такий самий <code>Music</code> у сцені <code>Maze</code> з <code>Music1</code>.</li>
-    <li>File → Build Profiles (Build Settings): сцени <code>Menu</code> (0) і <code>Maze</code> (1).</li>
-    <li>У графі <code>Treasure</code> поміняти Load Scene на <code>Menu</code>.</li>
-  </ol>
-  <h3>Граф <code>HeroButton</code> (на всіх п'яти кнопках)</h3>
-  <div class="chain"><span class="ev">On Button Click</span><i>→</i><span>Set Variable (Application) hero = моя змінна hero</span><i>→</i><span>Load Scene «Maze»</span></div>
-  <figure><img src="img/l14-button.png" alt="Граф кнопки героя" loading="lazy"></figure>
-  <figure><img src="img/l14-menu.png" alt="Меню" loading="lazy"></figure>
-  <div class="note">Чому Application, а не Scene? Scene-змінні зникають, коли завантажується інша сцена. Application-змінна живе, поки гра запущена.</div>
-</section>
-
-<section id="l15">
-  <h2><span class="n">15</span>Мій лабіринт</h2>
-  <p class="goal">Ціль: власна кімната, таймер для змагань, підпис автора в меню, справжня гра, яку можна запустити без Unity. І сімейний турнір!</p>
-  <div class="tags"><span class="tag">дизайн рівня</span><span class="tag">таймер</span><span class="tag">титри</span><span class="tag">Build</span><span class="tag">ігровий тест</span></div>
-  <h3>Своя кімната</h3>
-  <p>У готовій точці — приклад <code>Room4</code> під першою кімнатою (двері в нижній стіні на x = −0.5): окремий тайлмап <code>Decor</code> (Order −9) з кущами, грибами й факелами, монети, дві пилки й третя бджола. Зона <code>Room4</code> з графом <code>Room</code>: <code>cameraPos</code> = (0, −10, −10), <code>start</code> = (−0.5, −6.5). Дитина ж придумує свою.</p>
-  <figure><img src="img/l15-room4.png" alt="Своя кімната" loading="lazy"></figure>
-  <h3>Таймер (за бажанням)</h3>
-  <ol>
-    <li>Text <code>TimerText</code> угорі по центру. Scene-змінні <code>time</code> (Float) = 0 і <code>timerText</code>.</li>
-    <li>Порожній <code>Timer</code> з графом <code>Timer</code>:</li>
-  </ol>
-  <div class="chain"><span class="ev">On Update</span><i>→</i><span>If winText активний (False →)</span><i>→</i><span>time = time + Delta Time</span><i>→</i><span>Set Text = «Час: » + Floor To Int(time)</span></div>
-  <figure><img src="img/l15-timer.png" alt="Граф таймера" loading="lazy"></figure>
-  <h3>Титри</h3>
-  <p>У меню внизу Text <code>Credits</code>: «Гра від: <i>ім'я дитини</i>», а нижче — подяка авторам матеріалів: «Графіка й звуки: Kenney.nl · Музика: Juhani Junkala · Шрифт: Rubik».</p>
-  <figure><img src="img/l15-menu.png" alt="Меню з титрами" loading="lazy"></figure>
-  <h3>Збірка й сімейний тест</h3>
-  <ol>
-    <li>File → Build Profiles → Linux або Windows → Build, папка <code>Builds/…</code> (вона не потрапляє в git).</li>
-    <li>Запустити готову гру без Unity. Хай кожен член родини пройде лабіринт, а дитина записує час і де всі застрягали.</li>
-    <li>Що виправити після тесту — вирішує автор гри.</li>
-  </ol>
+<section id="next">
+  <h2><span class="n">…</span>Далі в курсі</h2>
+  <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме.</p>
+  <table>
+    <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
+    <tr><td>5</td><td>кнопка відчиняє ворота свого кольору</td><td>герой перебирає ногами</td><td>3: дві кнопки, потрібні обидві</td></tr>
+    <tr><td>6</td><td>пилка й яма; ящик засипає яму</td><td>спалах і трясіння при ударі</td><td>4</td></tr>
+    <tr><td>7</td><td>кімнати: камера перестрибує</td><td>затемнення між кімнатами</td><td>5: кнопка в одній кімнаті, ворота в іншій</td></tr>
+    <tr><td>8</td><td>кольорові ключі й замки</td><td>іскри</td><td>6: ключі в різних кімнатах</td></tr>
+    <tr><td>9</td><td>три серця; шипи за таймером</td><td>мерехтіння героя</td><td>7</td></tr>
+    <tr><td>10</td><td>важіль-перемикач</td><td>клацання</td><td>8: важливий порядок</td></tr>
+    <tr><td>11</td><td>бджола</td><td>махає крилами</td><td>9</td></tr>
+    <tr><td>12</td><td>житель з підказкою (E)</td><td>хмаринка з текстом</td><td>10: підказка в іншій кімнаті</td></tr>
+    <tr><td>13</td><td>лазер; ящик загороджує промінь</td><td>гудіння</td><td>11</td></tr>
+    <tr><td>14</td><td>бомби, тріснуті стіни, червоні бочки</td><td>вибух</td><td>12: схованка за стіною</td></tr>
+    <tr><td>15</td><td>великий рівень, камера їде за героєм</td><td>—</td><td>13: усе разом, скарб у кінці</td></tr>
+    <tr><td>16</td><td>меню, вибір героя, екран перемоги</td><td>музика</td><td>—</td></tr>
+    <tr><td>17</td><td>мій рівень — без схеми</td><td>—</td><td>рівень дитини</td></tr>
+  </table>
 </section>
 
 </main>
 
 <footer>
-  Пригода в лабіринті · гілка <code>lessons-solutions</code>, теги <code>lesson-01</code> … <code>lesson-15</code>. Кожну готову точку перевірено ботом у Play Mode, консоль без помилок. Повний набір матеріалів — з першого уроку (03.12.2026).
+  Пригода в лабіринті, версія з рівнями · гілка <code>levels-solutions</code>, теги <code>lesson-01</code> … <code>lesson-03</code>, <code>v2-lesson-04</code>… Кожну готову точку перевірено ботом у Play Mode, консоль без помилок.
 </footer>
-
 <div class="zv" hidden role="dialog" aria-label="Перегляд картинки">
   <div class="zv-stage"><img alt=""></div>
   <div class="zv-bar">
