@@ -259,6 +259,13 @@ git switch -c lessons-from-04 v2-lesson-04     # продовжити з гот�
   <p class="goal">Ціль: у кімнаті майорить зелений прапорець. Торкнувся — відкривається новий рівень, а зібрані монети не зникають. Ящик застряг? Натисни <b>R</b>, і рівень почнеться спочатку. Наприкінці дитина сама будує рівень 2 за схемою.</p>
   <div class="tags"><span class="tag">≈ 2 заняття</span><span class="tag">префаби</span><span class="tag">Application-змінні</span><span class="tag">Load Scene</span><span class="tag">Build Profiles</span><span class="tag">анімація прапорця</span></div>
 
+  <div class="note"><b>Спершу батькам:</b> влити в гілку дитини оновлені матеріали з <code>main</code> — у проєкті з'являться нові предмети з видом згори, клавіша R (дія <code>Restart</code>) і готові прикраси <code>Assets/Decor</code>. Закрити Unity, потім:
+    <pre><code>cd /home/dz/MazeAdventure
+git switch lessons
+git commit -am "Моя робота після уроку 3"   # якщо є незбережене
+git merge main</code></pre>
+    Відкрити проєкт знову (перший імпорт — кілька хвилин).</div>
+
   <div class="note"><b>Перевір свій проєкт</b> перед уроком (у кожної дитини він трохи свій):
     <ul>
       <li>Сцена називається <code>Maze</code> (Project → <code>Assets/Scenes</code>).</li>
@@ -266,7 +273,8 @@ git switch -c lessons-from-04 v2-lesson-04     # продовжити з гот�
       <li>Монетка — префаб <code>Coin</code> зі змінною <code>sound</code>, а її граф додає монету й знищує монетку.</li>
       <li>Ящики: якщо дитина вже додала їм <b>Rigidbody 2D</b> і їх можна штовхати — чудово, так і має бути. Якщо ні, додати: Gravity Scale 0, Linear Damping 20, Constraints → Freeze Rotation Z.</li>
       <li>Тайлмап підлоги може зватися <code>Floor</code> або <code>Ground</code> — неважливо.</li>
-      <li>З палітри зникли кактус, гриби, паркан, смолоскип: ці плитки намальовані збоку, їх прибрали. Нові кущ, камінь і травичка — готові префаби в <code>Assets/Decor</code>.</li>
+      <li>Ящики вже можуть бути префабом <code>Crate</code> (сині в Hierarchy) — тоді крок 5 для ящика пропустити.</li>
+      <li>Кущ, камінь і травичка тепер намальовані згори; готові префаби — у <code>Assets/Decor</code>.</li>
     </ul>
   </div>
 
@@ -286,13 +294,13 @@ git switch -c lessons-from-04 v2-lesson-04     # продовжити з гот�
   <figure><img src="img/v2-l04-hud.png" alt="Граф HUD" loading="lazy"></figure>
   <div class="note">Чому монети не губляться: Scene-змінні живуть тільки в одній сцені, а Application-змінні — у всій грі, тож переходять з рівня на рівень. <code>coinsAtStart</code> запам'ятовує, скільки монет було, коли рівень почався.</div>
   <ol start="5">
-    <li>Перетягнути з Hierarchy у <code>Assets/Prefabs</code>: <code>Player</code>, <code>Main Camera</code>, <code>HUD</code> і один ящик (назвати префаб <code>Crate</code>). Тепер усі рівні братимуть їх звідси, а зміна в префабі оновить усі рівні одразу.</li>
+    <li>Перетягнути з Hierarchy у <code>Assets/Prefabs</code>: <code>Player</code>, <code>Main Camera</code> і <code>HUD</code>. Ящик — теж, якщо ящики вже префаб <code>Crate</code> (сині в Hierarchy), нічого робити не треба; якщо ні — перетягнути один ящик і назвати префаб <code>Crate</code>. Тепер усі рівні братимуть їх звідси, а зміна в префабі оновить усі рівні одразу.</li>
   </ol>
 
   <h3>Заняття 2. Прапорець, R і новий рівень</h3>
   <ol start="6">
     <li>Порожній об'єкт <code>Exit</code>: Sprite Renderer зі спрайтом <code>Items/FlagGreen1</code> (Order in Layer 10), <b>Box Collider 2D</b> з <b>Is Trigger</b>, розмір 0.6 × 0.8.</li>
-    <li>Анімація: виділити <code>Exit</code>, Window → Animation → Animation → Create, назвати <code>Flag</code>. Перетягнути у вікно анімації спрайти <code>FlagGreen1</code> і <code>FlagGreen2</code>, Samples = 4. Прапорець майорить.</li>
+    <li>Анімація: виділити <code>Exit</code>, Window → Animation → Animation → Create, назвати <code>Flag</code>. У вікні анімації: меню ⋮ → <b>Show Sample Rate</b>, Samples = 4. Потім перетягнути на часову лінію три кадри: <code>FlagGreen1</code>, <code>FlagGreen2</code> і знову <code>FlagGreen1</code> (останній кадр потрібен, щоб другий теж встиг показатися). Прапорець майорить.</li>
     <li>Граф <code>Exit</code>: торкнувся гравець → номер цієї сцени + 1. Якщо такого рівня немає (дійшли до кінця списку), відкрити перший, інакше — наступний.</li>
   </ol>
   <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player» + If</span><i>→</i><span>If (номер + 1 = кількість сцен)</span><i>→</i><span>Load Scene 0 <small>/</small> Load Scene (номер + 1)</span></div>
@@ -305,11 +313,13 @@ git switch -c lessons-from-04 v2-lesson-04     # продовжити з гот�
   <figure><img src="img/v2-l04-restart.png" alt="Клавіша R" loading="lazy"></figure>
   <ol start="11">
     <li>Шаблон: <code>Level1</code> → Ctrl+D → перейменувати на <code>LevelTemplate</code>. У ньому стерти все всередині кімнати (гумкою в Tile Palette, монетки й ящики видалити), лишити рамку зі стін, героя, HUD і прапорець.</li>
-    <li><code>LevelTemplate</code> → Ctrl+D → <code>Level2</code>. Намалювати рівень за схемою: стіни пензликом, монетки, ящики й прикраси (<code>Assets/Decor</code>) — перетягнути префаби в клітинки.</li>
+    <li><code>LevelTemplate</code> → Ctrl+D → <code>Level2</code>. (Сам <code>LevelTemplate</code> не грають — він тільки для копіювання.)</li>
+    <li>File → <b>Build Profiles</b> → Scene List: додати <code>Level1</code>, потім <code>Level2</code>. Порядок у списку = порядок рівнів. Без цього прапорець і R на новому рівні не спрацюють.</li>
+    <li>Намалювати <code>Level2</code> за схемою: стіни пензликом, монетки, ящики й прикраси (<code>Assets/Decor</code>) — перетягнути префаби. Героя поставити на клітинку <b>P</b>, прапорець — на клітинку <b>F</b>.</li>
   </ol>
   <figure><img src="img/v2-l04-scheme.png" alt="Схема рівня 2" loading="lazy"><figcaption>Схема рівня 2: рядки й стовпці пронумеровано, кожна клітинка — одна одиниця</figcaption></figure>
-  <ol start="13">
-    <li>File → <b>Build Profiles</b> → Scene List: додати <code>Level1</code>, потім <code>Level2</code>. Порядок у списку = порядок рівнів.</li>
+  <div class="note">Як перевести клітинку схеми в Position у Inspector: <b>X = стовпець − 9.5</b>, <b>Y = 5.5 − рядок</b>. Наприклад, ящик у рядку 5, стовпці 6 — це (−3.5, 0.5); прапорець у рядку 6, стовпці 16 — (6.5, −0.5). Центри клітинок завжди закінчуються на .5; якщо предмет стоїть на цілих числах, він на розі між клітинками й зачепить стіну.</div>
+  <ol start="15">
     <li>Грати з <code>Level1</code>: зібрати монетки → прапорець → рівень 2, монети на місці. Натиснути R — рівень 2 заново, монет стільки ж, скільки було на його початку. Прапорець рівня 2 веде знову на рівень 1.</li>
   </ol>
   <figure><img src="img/v2-l04-level2.png" alt="Рівень 2 у грі" loading="lazy"></figure>
