@@ -101,6 +101,7 @@
   <a href="#l6"><b>6</b>Кнопки й ворота</a>
   <a href="#l7"><b>7</b>Пилка й яма</a>
   <a href="#l8"><b>8</b>Кімнати</a>
+  <a href="#l9"><b>9</b>Ключі й замки</a>
   <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
@@ -644,12 +645,117 @@ git merge main</code></pre></div>
   <div class="note">Чому тригер кімнати менший за саму кімнату (16 × 8, а не 18 × 10): тоді між двома тригерами лишається смужка — дві стіни, де отвір. Герой, якого пастка повернула до дверей, стоїть у цій смужці й не зачіпає тригер сусідньої кімнати, тож камера не стрибає назад.</div>
 </section>
 
+<section id="l9">
+  <h2><span class="n">9</span>Кольорові ключі й замки</h2>
+  <p class="goal">Ціль: ключ підбирається, як монетка, і його значок з'являється вгорі екрана — це «кишеня» героя. Замок того самого кольору — як стіна, але якщо в кишені є його ключ, герой торкається замка — і замок зникає, а ключ витрачено. Коли береш ключ, з нього розлітаються зірочки-іскри. Ключі й замки, як кнопки й ворота з уроку 6, — один префаб і чотири кольори-варіанти. Наприкінці дитина будує рівень 7 із трьох кімнат: кожен ключ лежить не в тій кімнаті, де його замок.</p>
+  <div class="tags"><span class="tag">≈ 2 заняття</span><span class="tag">UI Image</span><span class="tag">GameObject Find</span><span class="tag">Instantiate</span><span class="tag">Particle System</span><span class="tag">On Collision Enter 2D</span><span class="tag">варіанти префаба</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Урок 8 зроблено: є префаб <code>Room</code>, а рівень 6 має дві кімнати. Якщо ні — спершу урок 8.</li>
+      <li>Монетки підбираються так, як в уроці 4: звук грає <b>герой</b> (у вузлі Play One Shot поле Target під'єднано до Collider з On Trigger Enter 2D), і в героя є <b>Audio Source</b>. Ключ зробимо так само. Якщо в дитини монетка грає звук сама, у героя треба додати Audio Source (Add Component → Audio Source, зняти Play On Awake).</li>
+      <li>Напис з монетами на екрані — у префабі <code>HUD</code> (Canvas з текстом <code>CoinText</code>, урок 4), і цей префаб стоїть на кожному рівні та в <code>LevelTemplate</code>. Якщо Canvas у дитини не префаб — перетягнути його з Hierarchy в <code>Assets/Prefabs</code>, назвати <code>HUD</code> і поставити цей префаб у шаблон.</li>
+      <li>Герой — Tag = <code>Player</code> (як в уроці 8).</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Кишеня, іскри і ключ</h3>
+  <p>Де зберігати, що ключ уже в героя? Просто в значку на екрані: значок світиться — ключ у кишені, не світиться — ключа немає. Ключ значок вмикає, замок дивиться на значок і, якщо той світиться, вимикає його.</p>
+  <ol>
+    <li>Двічі клацнути префаб <code>HUD</code> у <code>Assets/Prefabs</code>. Правою кнопкою на <code>HUD</code> у Hierarchy → <b>UI → Image</b>, назвати <code>KeyIconRed</code> — саме так, буква в букву: ключ шукатиме значок за цим ім'ям.</li>
+    <li>Rect Transform: квадратик Anchor Presets → з затиснутим <b>Shift</b> вибрати лівий верхній (прив'язка й «опорна точка» стануть у лівий верхній кут). Pos X <b>40</b>, Pos Y <b>−120</b> (під написом з монетами), Width <b>100</b>, Height <b>100</b>. Image: Source Image = <code>Sprites/UI/KeyRed</code>, позначити <b>Preserve Aspect</b>.</li>
+    <li>Зняти галочку біля назви компонента <b>Image</b> (зліва від слова Image). Об'єкт лишається, але значка не видно — кишеня порожня.</li>
+    <li>Ctrl+D тричі: <code>KeyIconBlue</code> (Pos X <b>140</b>, спрайт <code>UI/KeyBlue</code>), <code>KeyIconYellow</code> (Pos X <b>240</b>, <code>UI/KeyYellow</code>), <code>KeyIconGreen</code> (Pos X <b>340</b>, <code>UI/KeyGreen</code>). У всіх галочка Image знята. Вийти з префаба — стрілка «&lt;» над Hierarchy. Значки з'явилися на всіх рівнях одразу.</li>
+  </ol>
+  <div class="note">Підглянути: тимчасово поставити галочку Image на всіх чотирьох — угорі ліворуч, під монетами, стоїть рядок із чотирьох ключів. Потім галочки знову зняти.</div>
+  <figure><img src="img/v2-l09-room3.png" alt="Синій ключ у кишені" loading="lazy"><figcaption>Під монетами — кишеня: зараз у ній синій ключ (кадр з рівня 7, кімната 3)</figcaption></figure>
+  <p>Тепер іскри. Це <b>система частинок</b> (Particle System): вона випускає багато маленьких картинок, які летять, меншають і зникають.</p>
+  <ol start="5">
+    <li>Відкрити будь-який рівень. Hierarchy → <b>+</b> → <b>Effects → Particle System</b>, назвати <code>Sparkles</code>. Transform: Position X 0, Y 0, Z 0 і <b>Rotation X 0</b> (Unity ставить −90, тоді іскри летіли б «у екран», і їх не було б видно).</li>
+    <li>В Inspector у Particle System виставити (блоки розгортаються клацанням по назві, а щоб увімкнути блок — галочка біля назви):
+      <table>
+        <tr><th>Блок</th><th>Поле</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td>головний (Sparkles)</td><td>Duration</td><td><b>0.5</b></td><td>іскри — коротка мить</td></tr>
+        <tr><td></td><td>Looping</td><td>зняти</td><td>один раз, а не без кінця</td></tr>
+        <tr><td></td><td>Start Lifetime</td><td><b>0.5</b></td><td>кожна зірочка живе пів секунди</td></tr>
+        <tr><td></td><td>Start Speed</td><td><b>4</b></td><td>як швидко розлітаються</td></tr>
+        <tr><td></td><td>Start Size</td><td><b>0.4</b></td><td>менше пів клітинки</td></tr>
+        <tr><td></td><td>Simulation Space</td><td><b>World</b></td><td>летять самі по собі</td></tr>
+        <tr><td></td><td>Play On Awake</td><td>позначено</td><td>з'явилися — одразу спалахнули</td></tr>
+        <tr><td></td><td>Stop Action</td><td><b>Destroy</b></td><td>догоріли — об'єкт сам себе прибирає</td></tr>
+        <tr><td>Emission</td><td>Rate over Time</td><td><b>0</b></td><td>не сипати весь час…</td></tr>
+        <tr><td></td><td>Bursts → <b>+</b></td><td>Time 0, Count <b>12</b></td><td>…а випустити 12 зірочок разом</td></tr>
+        <tr><td>Shape</td><td>Shape</td><td><b>Circle</b>, Radius <b>0.2</b></td><td>розлітаються на всі боки по колу</td></tr>
+        <tr><td>Size over Lifetime</td><td>(галочка) Size</td><td>крива, що спадає від 1 до 0</td><td>зірочки меншають і зникають. Клацнути на поле Size і внизу вибрати готову криву, що йде вниз</td></tr>
+        <tr><td>Texture Sheet Animation</td><td>(галочка) Mode</td><td><b>Sprites</b>, у полі Sprite — <code>Items/Star</code></td><td>замість круглих плям — зірочки Kenney</td></tr>
+        <tr><td>Renderer</td><td>Material</td><td><code>ParticlesUnlit</code> (уже стоїть; якщо порожньо — вибрати його)</td><td>чим малювати</td></tr>
+        <tr><td></td><td>Order in Layer</td><td><b>30</b></td><td>над підлогою, предметами й героєм</td></tr>
+      </table>
+      Перевірити: виділити <code>Sparkles</code> — у вікні Scene з'являється панелька з кнопкою <b>Play</b> (або Restart): зірочки розлітаються з середини й гаснуть.</li>
+    <li>Перетягнути <code>Sparkles</code> у <code>Assets/Prefabs</code>, а з рівня видалити: іскри з'являтимуться самі, коли потрібно.</li>
+    <li>Ключ. Відкрити <code>LevelTemplate</code>. Новий порожній об'єкт <code>Key</code>: Sprite Renderer зі спрайтом <code>Items/KeyRed</code>, Order in Layer 5 (як монетка). <b>Circle Collider 2D</b> з <b>Is Trigger</b>, Radius <b>0.3</b>.</li>
+    <li>Ключу — Variables:
+      <table>
+        <tr><th>Назва</th><th>Тип</th><th>Значення</th></tr>
+        <tr><td><code>icon</code></td><td>String</td><td>KeyIconRed — ім'я мого значка в кишені</td></tr>
+        <tr><td><code>sound</code></td><td>Audio Clip</td><td><code>Gem</code></td></tr>
+        <tr><td><code>sparkles</code></td><td>Game Object</td><td>префаб <code>Sparkles</code> (перетягнути з <code>Assets/Prefabs</code>)</td></tr>
+      </table></li>
+    <li>Script Machine → New, граф <code>Key</code> у <code>Assets/Scripts</code>. Група «Ключ: герой мене взяв». Початок як у монетки: <b>On Trigger Enter 2D</b> → <b>Compare Tag</b> «Player» → <b>If</b>. Далі в один рядок:
+      <ul>
+        <li><b>Звук.</b> Audio Source → <b>Play One Shot</b>, Target — Collider з On Trigger Enter 2D (грає герой, як у монетки: ключ зараз зникне разом зі своїм звуком), Clip — змінна <code>sound</code>.</li>
+        <li><b>Значок увімкнути.</b> Вузол Image → <b>Set Enabled</b>, галочка в полі значення <b>позначена</b>. Target — значок: вузол <b>GameObject → Find</b> (Name), а в Name — змінна <code>icon</code>. Find шукає на сцені об'єкт із таким ім'ям — наш <code>KeyIconRed</code> у HUD.</li>
+        <li><b>Іскри.</b> Вузол <b>Instantiate</b> (Original, Position, Rotation) — «зроби копію префаба на сцені». Original — змінна <code>sparkles</code>, Position — Transform → <b>Get Position</b> (Target This — там, де лежав ключ), Rotation — Transform → <b>Get Rotation</b> (теж This).</li>
+        <li><b>Ключ зник.</b> <b>Destroy</b>, Obj — <b>This</b>. Як у монетки.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player»</span><i>→</i><span>If</span><i>→</i><span>герой: Play One Shot (sound)</span><i>→</i><span>Find (icon): Set Enabled ✓</span><i>→</i><span>Instantiate (sparkles, моя Position, моя Rotation)</span><i>→</i><span>Destroy (This)</span></div>
+  <figure><img src="img/v2-l09-key.png" alt="Група Ключ: герой мене взяв" loading="lazy"><figcaption>Find стоїть під Set Enabled: від змінної <code>icon</code> до значка. Під Instantiate — змінна <code>sparkles</code>, моя позиція і мій поворот</figcaption></figure>
+  <div class="note">Instantiate знадобиться ще не раз: так у грі з'являються нові речі, яких не було на рівні від початку, — іскри зараз, бомби пізніше.</div>
+  <ol start="11">
+    <li>Перетягнути <code>Key</code> у <code>Assets/Prefabs</code>. Кольори — варіанти, як кнопки в уроці 6: правою кнопкою на префабі <code>Key</code> → Create → <b>Prefab Variant</b>, назвати <code>KeyRed</code>. Ще три: <code>KeyBlue</code>, <code>KeyYellow</code>, <code>KeyGreen</code> — у кожному поміняти спрайт у Sprite Renderer (<code>Items/KeyBlue</code>…) і змінну <code>icon</code> (<code>KeyIconBlue</code>, <code>KeyIconYellow</code>, <code>KeyIconGreen</code>). З шаблону <code>Key</code> видалити.</li>
+  </ol>
+  <figure><img src="img/v2-l09-sparkles.png" alt="Іскри з ключа" loading="lazy"><figcaption>Червоний ключ щойно взято: зірочки розлітаються, а в кишені засвітився червоний значок</figcaption></figure>
+  <div class="note">Пограй: постав <code>KeyRed</code> і <code>KeyBlue</code> на рівень, візьми обидва — у кишені два значки. Натисни R — рівень почався заново: ключі знову лежать, кишеня порожня. Нічого для цього робити не треба: R заново завантажує сцену, а в префабі <code>HUD</code> значки вимкнені. Так і задумано: ключі не переходять на інший рівень. Потім прибрати ключі з рівня.</div>
+
+  <h3>Заняття 2. Замок і рівень 7</h3>
+  <ol start="12">
+    <li>У <code>LevelTemplate</code> новий порожній об'єкт <code>Lock</code>: Sprite Renderer зі спрайтом <code>Items/LockRed</code>, Order in Layer 1. <b>Box Collider 2D</b> 1 × 1 <b>без</b> Is Trigger — замок не пускає, як зачинені ворота. <b>Audio Source</b> без Play On Awake. Variables: <code>icon</code> (String) = KeyIconRed, <code>sound</code> (Audio Clip) = <code>Unlock</code>.</li>
+    <li>Script Machine → New, граф <code>Lock</code>, група «Замок: герой із ключем мого кольору». Замок твердий, тому герой у нього не «заходить», а <b>врізається</b>: подія <b>On Collision Enter 2D</b> → <b>Compare Tag</b> «Player» → <b>If</b>. Далі в один рядок:
+      <ul>
+        <li><b>Чи є ключ у кишені?</b> Друге <b>If</b>. Умова — Image → <b>Get Enabled</b>, а Target у нього — <b>Find</b> зі змінною <code>icon</code> (як у ключа). Значок світиться — True.</li>
+        <li><b>Ключ витрачено.</b> Image → <b>Set Enabled</b>, галочка <b>не</b> позначена. Target — ще один <b>Find</b> зі змінною <code>icon</code>, під цим вузлом. (Можна було б потягнути дріт від першого Find, але тоді дроти перехрестяться.)</li>
+        <li><b>Звук.</b> <b>Play One Shot</b> (Target This — мій Audio Source), Clip — <code>sound</code>.</li>
+        <li><b>Замок зник.</b> Sprite Renderer → <b>Set Enabled</b> (галочка не позначена) — замка не видно; Box Collider 2D → <b>Set Enabled</b> (не позначена) — крізь нього можна пройти. Не Destroy: знищений замок обірвав би свій звук на півслові.</li>
+      </ul>
+      Якщо значок не світиться — друге If іде в False, а там нічого не під'єднано: замок просто стоїть.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Collision Enter 2D</span><i>→</i><span>Compare Tag «Player»</span><i>→</i><span>If</span><i>→</i><span>If (Find (icon): Enabled)</span><i>→</i><span>Find (icon): Set Enabled ✗</span><i>→</i><span>Play One Shot (sound)</span><i>→</i><span>Sprite Renderer: Set Enabled ✗</span><i>→</i><span>Box Collider 2D: Set Enabled ✗</span></div>
+  <figure><img src="img/v2-l09-lock.png" alt="Група Замок: герой із ключем мого кольору" loading="lazy"><figcaption>Два однакові Find: лівий питає «чи є ключ?» (Get Enabled → If), правий вимикає значок — ключ витрачено</figcaption></figure>
+  <ol start="14">
+    <li>Перетягнути <code>Lock</code> у <code>Assets/Prefabs</code>, з шаблону видалити. Варіанти <code>LockRed</code>, <code>LockBlue</code>, <code>LockYellow</code>, <code>LockGreen</code>: у кожному свій спрайт <code>Items/Lock…</code> і <code>icon</code> = <code>KeyIcon…</code> того ж кольору.</li>
+  </ol>
+  <div class="note">Правило, як з кнопками й воротами: <b>ключ і замок пов'язує тільки колір</b> — у змінній <code>icon</code> обидва мають ім'я того самого значка. Ключ і замок не знають одне про одного, тому їх можна класти будь-де: навіть у різні кімнати.</div>
+  <ol start="15">
+    <li>Новий рівень: копія <code>LevelTemplate</code> (Ctrl+D), назвати <code>Level7</code> (або як заведено в дитини). Build Profiles → Scene List: додати його після рівня 6.</li>
+    <li>Три кімнати в ряд: кімната 1 від X −9 до X 9, кімната 2 від X 9 до X 27, кімната 3 від X 27 до X 45. Намалювати всі за схемою. Отвори між кімнатами — у рядку 6 (на схемі — зелені стрілки). Між кімнатами 2 і 3 отвір закриває <b>червоний замок</b>: він стоїть на місці стіни, у стовпці 18 кімнати 2.</li>
+    <li>Три префаби <code>Room</code> у <code>Rooms</code>: X <b>0</b>, X <b>18</b> і X <b>36</b>, усі Y 0.</li>
+    <li>Предмети за схемою: кімната 1 — червоний ключ <code>KeyRed</code>, синій замок <code>LockBlue</code> перед прапорцем <code>Exit</code>; кімната 2 — <code>LockRed</code> у проході до кімнати 3, дві пилки; кімната 3 — жовта кнопка, ящик, жовті ворота <code>GateYellow</code>, за ними синій ключ <code>KeyBlue</code>, пилка. Монетки, героя — на <b>P</b>.</li>
+  </ol>
+  <figure><img src="img/v2-l09-scheme.png" alt="Схема рівня 7" loading="lazy"><figcaption>Схема рівня 7. Кімната 1: X = стовпець − 9.5; кімната 2: X = стовпець + 8.5; кімната 3: X = стовпець + 26.5; у всіх Y = 5.5 − рядок</figcaption></figure>
+  <ol start="19">
+    <li>Грати. Прапорець видно одразу, але перед ним синій замок — герой у нього врізається, і нічого. Синього ключа ніде не видно, зате поруч червоний: взяти — іскри, у кишені червоний значок. Праворуч у кімнату 2, там у проході — червоний замок: торкнутися — замок зникає, значок гасне. У кімнаті 3 синій ключ за жовтими воротами: ящик штовхнути вгору на жовту кнопку, ворота відчиняються, ключ — у кишеню. Назад крізь кімнату 2 у кімнату 1, торкнутися синього замка — і до прапорця. Рівень 7 поки останній, тож прапорець веде на рівень 1.</li>
+  </ol>
+  <figure><img src="img/v2-l09-level7.png" alt="Рівень 7, кімната 1" loading="lazy"><figcaption>Початок: прапорець за синім замком, червоний ключ лежить на видноті</figcaption></figure>
+  <div class="note">Для батьків: розв'язок — від старту праворуч і вниз до червоного ключа (рядок 3, стовпець 9). Униз до рядка 6 правіше від кишеньки з прапорцем і праворуч по рядку 6 у кімнату 2, далі по тому ж рядку до червоного замка (стовпець 18 кімнати 2): торкнутися — прохід у кімнату 3 вільний. У кімнаті 3 униз на рядок 8, праворуч до стовпця 7 (під ящиком) і вгору: ящик їде до стіни й стає на жовту кнопку (рядок 2, стовпець 7). Униз на рядок 6, праворуч до стовпця 15 і вгору крізь жовті ворота до синього ключа. Назад по рядку 6 крізь кімнати 3 і 2 у кімнату 1, ліворуч до синього замка, крізь нього — прапорець. Пилки (рядок 3 і рядок 8 кімнати 2, рядок 9 кімнати 3) обходити. Ящик застряг не там — R (тоді й ключі, і замки повертаються на свої місця).</div>
+  <div class="note">Чому ми не пишемо ключі на «дошку» Scene-змінних, як кнопки: кишеню треба ще й показати на екрані, а значок і так світиться або ні. Одна річ замість двох: значок — це і кишеня, і табличка для гравця.</div>
+</section>
+
 <section id="next">
   <h2><span class="n">…</span>Далі в курсі</h2>
   <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
   <table>
     <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>9</td><td>кольорові ключі й замки, значки ключів на екрані</td><td>іскри, коли підняв ключ</td><td>7: ключі в різних кімнатах</td></tr>
     <tr><td>10</td><td>три серця; шипи за таймером</td><td>мерехтіння героя</td><td>8</td></tr>
     <tr><td>11</td><td>важіль: коротко натиснути E поруч — перемикає свій колір</td><td>клацання й малюнок важеля</td><td>9: важливий порядок перемикань</td></tr>
     <tr><td>12</td><td>бджола літає по лінії</td><td>махає крилами</td><td>10</td></tr>
