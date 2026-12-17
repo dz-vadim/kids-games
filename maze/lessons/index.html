@@ -103,6 +103,7 @@
   <a href="#l8"><b>8</b>Кімнати</a>
   <a href="#l9"><b>9</b>Ключі й замки</a>
   <a href="#l10"><b>10</b>Серця й шипи</a>
+  <a href="#l11"><b>11</b>Важелі</a>
   <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
@@ -852,12 +853,108 @@ git merge main</code></pre></div>
   <div class="note">Для батьків: у першій версії курсу була помилка — коли герой отримував удар саме тоді, коли гра вже закінчувалася, граф шукав серце з номером −1, і в консолі з'являлася червона помилка. Тут цього не буде: <code>safe</code> = ✓ ставиться першим кроком, і після останнього серця його ніхто не знімає, аж поки рівень не завантажиться заново.</div>
 </section>
 
+<section id="l11">
+  <h2><span class="n">11</span>Важелі</h2>
+  <p class="goal">Ціль: на підлозі стоїть важіль. Стати на нього й <b>коротко</b> натиснути E — ручка клацає на другий бік, і важіль перемикає свій колір на дошці кольорів: червоні ворота відчиняються. Ще раз E — колір вимикається, ворота знову зачинені. На відміну від кнопки, важіль пам'ятає своє положення: ящик на нього ставити не треба. Нові ворота — <b>ворота-навпаки</b>: вони відчинені, поки їхній колір <b>вимкнений</b>. Наприкінці дитина будує рівень 9, де важливо, в якому порядку перемикати важелі.</p>
+  <div class="tags"><span class="tag">≈ 2 заняття</span><span class="tag">Custom Event на іншому об'єкті</span><span class="tag">Set Variable для героя</span><span class="tag">This і Null</span><span class="tag">Negate</span><span class="tag">Equal</span><span class="tag">Prefab Variant</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Урок 5 зроблено: у графі <code>Player</code> є група «E: схопити ящик» з подією <b>On Input System Event Button</b>, Input Action = <code>Interact</code> (клавіша E). Важіль слухає ту саму клавішу.</li>
+      <li>Урок 6 зроблено: є префаб <code>Gate</code> і його варіанти <code>GateRed</code>, <code>GateBlue</code>, <code>GateYellow</code>, <code>GateGreen</code>, граф <code>Gate</code>, а в <code>LevelTemplate</code> — дошка кольорів: Scene-змінні <code>Red</code>, <code>Blue</code>, <code>Yellow</code>, <code>Green</code> (Boolean, не позначені). Важіль пише на ту саму дошку. Якщо в шаблоні змінних немає — додати їх у Variables об'єкта <code>VisualScripting SceneVariables</code>.</li>
+      <li>Урок 8: у кімнаті (<code>Room</code>) уже був вузол Set Variable, який пише змінну не собі, а героєві (дріт від Collider у нижнє поле). Важіль робить так само.</li>
+      <li>Герой: вгорі Inspector Tag = <code>Player</code>. А руки (<code>Left Hand</code>, <code>Right Hand</code>) — <code>Untagged</code>. Це важливо: важіль рахує тільки тіло героя, руки він не помічає. Якщо руки теж мають тег Player — поставити їм Untagged.</li>
+      <li>Герой на всіх рівнях — префаб <code>Player</code> (ім'я синє в Hierarchy). Змінна, додана в префаб, з'явиться на кожному рівні сама.</li>
+      <li>У <code>Sprites/Items</code> є <code>LeverRedLeft</code>, <code>LeverRedRight</code> і так само для Blue, Yellow, Green, а в <code>Sounds</code> — <code>MetalClick</code>.</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Важіль</h3>
+  <p>Як це працює: коли герой стає на важіль, важіль записує героєві у змінну <code>lever</code> «я тут». Натиснув E — герой дивиться в <code>lever</code>: якщо там важіль, герой посилає йому подію <code>Toggle</code> («перемкнись»). А важіль уже сам перемикає свій колір. Зійшов герой з важеля — <code>lever</code> знову порожня, і E нічого не перемикає.</p>
+  <ol>
+    <li>Відкрити <code>LevelTemplate</code>. Новий порожній об'єкт <code>Lever</code>. Add Component → <b>Sprite Renderer</b>: спрайт <code>Items/LeverRedLeft</code>, Order in Layer <b>2</b> — як у кнопки: важіль лежить на підлозі, герой малюється над ним.</li>
+    <li>Add Component → <b>Box Collider 2D</b>: <b>Is Trigger</b>, Size X <b>1</b>, Y <b>1</b> — уся клітинка. Важіль не заважає ходити: на нього можна стати.</li>
+    <li>Add Component → <b>Audio Source</b>, зняти <b>Play On Awake</b>.</li>
+    <li>Add Component → <b>Variables</b>:
+      <table>
+        <tr><th>Назва</th><th>Тип</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td><code>color</code></td><td>String</td><td><code>Red</code></td><td>який колір на дошці перемикаю</td></tr>
+        <tr><td><code>off</code></td><td>Sprite</td><td><code>Items/LeverRedLeft</code></td><td>ручка ліворуч — колір вимкнений</td></tr>
+        <tr><td><code>on</code></td><td>Sprite</td><td><code>Items/LeverRedRight</code></td><td>ручка праворуч — колір увімкнений</td></tr>
+        <tr><td><code>sound</code></td><td>Audio Clip</td><td><code>MetalClick</code></td><td>клацання</td></tr>
+      </table></li>
+    <li>Двічі клацнути префаб <code>Player</code> в <code>Assets/Prefabs</code>. У Variables додати змінну <code>lever</code>, тип <b>Game Object</b>, значення лишити порожнім (None). Вийти з префаба — стрілка «&lt;» над Hierarchy.</li>
+    <li>На <code>Lever</code>: Add Component → <b>Script Machine</b> → New, граф <code>Lever</code>. Перша група «Важіль: герой став на мене»:
+      <ul>
+        <li><b>On Trigger Enter 2D</b> → <b>Compare Tag</b> з тегом <code>Player</code> (Target — <b>Collider</b> з події) → <b>If</b>.</li>
+        <li>Від True — <b>Set Variable</b> (Object) з назвою <code>lever</code>. Змінна не моя, а героя: у нижнє поле вузла (де написано This) під'єднати <b>Collider</b> з On Trigger Enter 2D, як у кімнаті в уроці 8.</li>
+        <li>Значення — «я сам»: правою кнопкою → пошук «This» → вузол <b>This</b>. Він дає сам об'єкт, на якому лежить граф, тобто цей важіль. Поставити його під рядком, ліворуч від Set Variable.</li>
+      </ul></li>
+    <li>Друга група «Важіль: герой зійшов з мене» — так само, але подія <b>On Trigger Exit 2D</b>, а значення — вузол <b>Null</b> («нічого»). Collider так само веде і в Compare Tag, і в нижнє поле Set Variable.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag (Player)</span><i>→</i><span>If → True</span><i>→</i><span>Set lever (у героя) = This</span></div>
+  <div class="chain"><span class="ev">On Trigger Exit 2D</span><i>→</i><span>Compare Tag (Player)</span><i>→</i><span>If → True</span><i>→</i><span>Set lever (у героя) = Null</span></div>
+  <figure><img src="img/v2-l11-lever-step.png" alt="Групи Важіль: герой став на мене і герой зійшов з мене" loading="lazy"><figcaption>Від Collider ідуть два дроти: на Compare Tag і в нижнє поле Set Variable — «змінна героя». Угорі значення This (цей важіль), унизу — Null</figcaption></figure>
+  <div class="note">Чому тільки тег <code>Player</code>. Руки героя — теж тригери, і без перевірки тегу важіль чув би три «зайшов» і три «вийшов»: від тіла й від кожної руки. Тоді рука, що зійшла з важеля першою, стерла б <code>lever</code>, хоча герой ще стоїть на ньому. Тег <code>Player</code> має тільки тіло — і «зайшов» буває рівно один раз.</div>
+  <ol start="8">
+    <li>Третя група «Важіль: перемикаю свій колір». Подія — <b>Custom Event</b> з назвою <code>Toggle</code>. Далі в один рядок:
+      <ul>
+        <li><b>Клацнути.</b> Audio Source → <b>Play One Shot</b>, Clip — змінна <code>sound</code>.</li>
+        <li><b>Перемкнути колір.</b> <b>Set Variable</b> (<b>Scene</b>), у поле назви — змінна <code>color</code> (Get Variable, Object). Значення — навпаки до того, що зараз: <b>Get Variable</b> (Scene) з назвою від ще однієї змінної <code>color</code> → вузол <b>Negate</b> (пошук «Negate», у меню Logic). Negate перевертає: було true — стало false, було false — стало true. Ці вузли поставити рядком нижче, щоб дроти не перехрещувались.</li>
+        <li><b>Ручку на свій бік.</b> <b>If</b>, умова — вихід Set Variable праворуч (там нове значення кольору). True → Sprite Renderer → <b>Set Sprite</b> = <code>on</code>; False → <b>Set Sprite</b> = <code>off</code>.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">Custom Event «Toggle»</span><i>→</i><span>Play One Shot (sound)</span><i>→</i><span>Set Scene-змінна [color] = Negate (Scene-змінна [color])</span><i>→</i><span>If (нове значення)</span><i>→</i><span>True: Set Sprite = on <small>/</small> False: Set Sprite = off</span></div>
+  <figure><img src="img/v2-l11-lever-toggle.png" alt="Група Важіль: перемикаю свій колір" loading="lazy"><figcaption>Головний рядок: подія, клацання, Set Variable, If і два Set Sprite. Під Set Variable — дві змінні color: одна каже, яку змінну дошки писати, друга — яку читати, а Negate її перевертає</figcaption></figure>
+  <ol start="9">
+    <li>Граф <code>Player</code>, нова група «E: перемикаю важіль». Подія <b>On Input System Event Button</b>, Input Action = <code>Interact</code>, режим <b>On Pressed</b>. Далі <b>Null Check</b> зі змінною <code>lever</code>: порожня — нічого не робимо. Від <b>Not Null</b> — <b>Trigger Custom Event</b> з назвою <code>Toggle</code>, а в поле Target (там, де This) — ще одна змінна <code>lever</code>. Тобто подія летить не героєві, а тому важелю, на якому він стоїть.</li>
+  </ol>
+  <div class="chain"><span class="ev">E: On Pressed</span><i>→</i><span>Null Check (lever)</span><i>→</i><span>Trigger Custom Event «Toggle», Target = lever</span></div>
+  <figure><img src="img/v2-l11-e.png" alt="Група E: перемикаю важіль" loading="lazy"><figcaption>Три вузли в рядку; під ними дві змінні lever: одна для перевірки, друга — «кому» послати Toggle</figcaption></figure>
+  <div class="note">E тепер робить дві справи, і вони не заважають одна одній. Групи «E: схопити ящик» і «E: перемикаю важіль» обидві слухають E, але кожна дивиться у свою змінну: руки — у <code>touch</code> (чи торкається рука ящика), важіль — у <code>lever</code> (чи стоїть герой на важелі). Біля ящика E хапає, на важелі — перемикає. А затиснута E (On Hold) важелю байдужа: він перемикається тільки в мить натискання.</div>
+  <ol start="10">
+    <li>Перетягнути <code>Lever</code> у <code>Assets/Prefabs</code>, а з шаблону видалити.</li>
+    <li>Кольори — варіанти, як у кнопок: правою кнопкою на <code>Lever</code> → Create → <b>Prefab Variant</b>, назвати <code>LeverRed</code>. Ще три: <code>LeverBlue</code>, <code>LeverYellow</code>, <code>LeverGreen</code> — у кожному поміняти <code>color</code> (Blue, Yellow, Green), <code>off</code> і спрайт у Sprite Renderer на <code>Lever…Left</code>, <code>on</code> на <code>Lever…Right</code>.</li>
+  </ol>
+  <div class="note"><b>Правило:</b> в одному рівні колір перемикає щось одне — або кнопки, або важелі. Кнопка пише свій колір на дошку кожен кадр («на мені хтось стоїть?»), тож червона кнопка одразу затерла б те, що зробив червоний важіль.</div>
+
+  <h3>Заняття 2. Ворота-навпаки і рівень 9</h3>
+  <p>Звичайні ворота відчинені, коли їхній колір увімкнений. Ворота-навпаки — коли вимкнений. Тоді один важіль робить дві речі одразу: одні ворота відчиняє, а інші зачиняє. З цього й виходить загадка.</p>
+  <ol start="12">
+    <li>Двічі клацнути префаб <code>Gate</code>. У Variables додати змінну <code>openWhen</code>, тип <b>Boolean</b>, галочку <b>позначити</b> («відчинені, коли колір увімкнений»). Вийти з префаба.</li>
+    <li>Відкрити варіант <code>GateRed</code> і подивитися, чи з'явилася там <code>openWhen</code> з галочкою. Якщо ні — додати так само (варіант іноді тримає свій список змінних). Те саме — <code>GateBlue</code>, <code>GateYellow</code>, <code>GateGreen</code>.</li>
+    <li>Граф <code>Gate</code>. Зараз умова If — сама Scene-змінна кольору. Вставити між ними вузол <b>Equal</b> («дорівнює»): зверху (A) — Scene-змінна кольору, знизу (B) — змінна <code>openWhen</code>. Вихід Equal — в умову If. Перейменувати групу на «Ворота: відчинені, коли мій колір = openWhen». Звичайні ворота: колір ✓ = openWhen ✓ — відчинені, як і раніше; на старих рівнях нічого не змінилося.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Update</span><i>→</i><span>If (Scene-змінна [color] = openWhen)</span><i>→</i><span>True: колайдер ✗ → Sprite = open <small>/</small> False: колайдер ✓ → Sprite = closed</span></div>
+  <figure><img src="img/v2-l11-gate.png" alt="Граф воріт з Equal" loading="lazy"><figcaption>Новий тут лише Equal під If: він порівнює колір на дошці з openWhen</figcaption></figure>
+  <ol start="15">
+    <li>Правою кнопкою на <code>GateRed</code> → Create → <b>Prefab Variant</b>, назвати <code>GateRedInverse</code>. У ньому <code>openWhen</code> — <b>зняти</b> галочку, а в Sprite Renderer поставити <code>Items/GateRedOpen</code>, щоб і в редакторі ворота виглядали відчиненими. Так само <code>GateBlueInverse</code>, <code>GateYellowInverse</code>, <code>GateGreenInverse</code> (спрайти <code>Gate…Open</code>).</li>
+    <li>Новий рівень: копія <code>LevelTemplate</code> (Ctrl+D), назвати <code>Level9</code> (або як заведено в дитини). Build Profiles → Scene List: додати його після рівня 8.</li>
+    <li>Одна кімната. Намалювати стіни за схемою. Предмети: червоний важіль <code>LeverRed</code> (рядок 5, стовпець 4), синій <code>LeverBlue</code> у глухому коридорі (рядок 2, стовпець 14), ящик <code>Crate</code> перед ним (рядок 2, стовпець 12), червоні ворота <code>GateRed</code> (рядок 3, стовпець 7), червоні ворота-навпаки <code>GateRedInverse</code> (рядок 8, стовпець 7), сині ворота <code>GateBlue</code> (рядок 8, стовпець 15), три монетки, травичка і прапорець <code>Exit</code>. Героя — на <b>P</b>. Під воротами — трава.</li>
+  </ol>
+  <figure><img src="img/v2-l11-scheme.png" alt="Схема рівня 9" loading="lazy"><figcaption>Схема рівня 9. X = стовпець − 9.5, Y = 5.5 − рядок. Ворота-навпаки намальовані відчиненими — такі вони на старті</figcaption></figure>
+  <figure><img src="img/v2-l11-level9.png" alt="Рівень 9 на початку" loading="lazy"><figcaption>Початок: червоні ворота вгорі зачинені, червоні ворота-навпаки внизу відчинені, сині — зачинені</figcaption></figure>
+  <ol start="18">
+    <li>Грати. Унизу ворота-навпаки відчинені — можна пройти, але далі сині ворота. Синій важіль — угорі, за червоними воротами. Стати на червоний важіль, E: верхні ворота відчинилися, а нижні зачинилися.</li>
+  </ol>
+  <figure><img src="img/v2-l11-red.png" alt="Червоний важіль увімкнено" loading="lazy"><figcaption>Червоний важіль праворуч: верхні червоні ворота відчинені, нижні ворота-навпаки зачинилися</figcaption></figure>
+  <ol start="19">
+    <li>Угорі ящик загороджує коридор до синього важеля. Штовхнути його не вийде — він заїде на важіль. Його треба витягти руками: підійти збоку й притиснутися стрілкою, і, не відпускаючи її, затиснути E (якщо спершу відпустити стрілку, ящик ледь-ледь від'їде, і рука його вже не торкнеться). Тепер іти назад. Потім обійти ящик знизу — і на синій важіль: E, сині ворота відчинилися.</li>
+  </ol>
+  <figure><img src="img/v2-l11-pull.png" alt="Ящик витягнуто з коридору" loading="lazy"><figcaption>Герой тримає ящик (він напівпрозорий) і витягнув його з коридору — шлях до синього важеля вільний</figcaption></figure>
+  <ol start="20">
+    <li>Але нижні ворота-навпаки досі зачинені — червоний увімкнений. Повернутися до червоного важеля й вимкнути його: нижні ворота відчинилися (верхні зачинилися, але вони вже не потрібні). Униз, крізь ворота-навпаки і сині ворота — до прапорця. Рівень 9 поки останній, тож прапорець веде на рівень 1.</li>
+  </ol>
+  <figure><img src="img/v2-l11-blue.png" alt="Синій увімкнено, червоний вимкнено" loading="lazy"><figcaption>Синій важіль увімкнений, червоний знову вимкнений: нижній шлях відкритий до прапорця</figcaption></figure>
+  <div class="note">Для батьків: розв'язок — червоний важіль (рядок 5, стовпець 4) увімкнути; крізь червоні ворота (рядок 3) у середину; стати ліворуч від ящика (рядок 2, стовпець 11), притиснутися до нього стрілкою праворуч і, не відпускаючи її, затиснути E, потім іти ліворуч до стовпця 8, відпустити E; обійти ящик рядком 3 і по коридору — на синій важіль (стовпець 14), E; назад крізь червоні ворота до червоного важеля, E — вимкнути; униз крізь ворота-навпаки (рядок 8, стовпець 7) і сині ворота (стовпець 15), угору до прапорця (рядок 4, стовпець 17). Порядок важливий: якщо вимкнути червоний раніше, ніж увімкнено синій, — до синього важеля вже не дістатися, доведеться вмикати червоний знову. Ящик заїхав на синій важіль — його можна витягти руками або натиснути R.</div>
+  <div class="note">Для батьків: на всіх воротах тепер є змінна <code>openWhen</code>. Якщо на якомусь старому рівні ворота раптом перестали відчинятися або в консолі червоне «Variable 'openWhen' not found» — у цих воротах (або в їхньому варіанті) змінної немає: додати її з галочкою.</div>
+</section>
+
 <section id="next">
   <h2><span class="n">…</span>Далі в курсі</h2>
   <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
   <table>
     <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>11</td><td>важіль: коротко натиснути E поруч — перемикає свій колір</td><td>клацання й малюнок важеля</td><td>9: важливий порядок перемикань</td></tr>
     <tr><td>12</td><td>бджола літає по лінії</td><td>махає крилами</td><td>10</td></tr>
     <tr><td>13</td><td>житель з підказкою (коротко натиснути E)</td><td>хмаринка з текстом</td><td>11: підказка в кімнаті 1 про кімнату 3</td></tr>
     <tr><td>14</td><td>лазер; ящик загороджує промінь</td><td>гудіння й іскри</td><td>12</td></tr>
