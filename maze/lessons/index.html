@@ -99,6 +99,7 @@
   <a href="#l4"><b>4</b>Рівні: прапорець і R</a>
   <a href="#l5"><b>5</b>Руки: тягнемо ящик</a>
   <a href="#l6"><b>6</b>Кнопки й ворота</a>
+  <a href="#l7"><b>7</b>Пилка й яма</a>
   <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
@@ -480,12 +481,97 @@ git merge main</code></pre></div>
   <div class="note">Чому кнопка пише на дошку в On Update, а не одразу в On Trigger Exit 2D: коли рівень закінчується, Unity прибирає всі предмети, і кнопка «відчуває», що з неї всі зійшли. Якби вона в цю мить писала в Scene-змінну сцени, яка вже зникає, у консолі з'явилася б червона помилка. On Update у сцені, що зникає, вже не працює.</div>
 </section>
 
+<section id="l7">
+  <h2><span class="n">7</span>Пилка й яма: назад на старт</h2>
+  <p class="goal">Ціль: у грі з'являються пастки. Пилка крутиться, а торкнешся її — герой спалахує червоним, камера трясеться, і ти знову на старті. Яма робить те саме. Але яму можна засипати: штовхни або притягни в неї ящик — ящик провалиться, і по ямі можна ходити. Наприкінці дитина будує рівень 5: одну яму засипати штовханням, а другу — тільки руками.</p>
+  <div class="tags"><span class="tag">≈ 2 заняття</span><span class="tag">теги</span><span class="tag">On Start</span><span class="tag">Custom Event</span><span class="tag">Coroutine і Wait For Seconds</span><span class="tag">анімація обертання</span><span class="tag">Destroy</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Є шаблон <code>LevelTemplate</code> і чотири рівні (назви можуть бути свої, наприклад «Level 1»), у Build Profiles — усі по порядку (уроки 4–6).</li>
+      <li>Прапорець <code>Exit</code> переносить на наступний рівень, <b>R</b> починає рівень заново.</li>
+      <li>Руки з уроку 5 працюють: E біля ящика збоку — схопив, тягнеш. На рівні 5 без рук не пройти.</li>
+      <li>Ящики — префаб <code>Crate</code> з тегом <code>Crate</code> (урок 5). Герой — префаб <code>Player</code> з <b>Audio Source</b> (урок 3).</li>
+      <li>На камері рівня (<code>Main Camera</code>) угорі Inspector стоїть Tag = <code>MainCamera</code>. Так буває завжди, якщо камеру не створювали заново; якщо ні — вибрати цей тег.</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Пилка, яма й «назад на старт»</h3>
+  <ol>
+    <li>Новий тег для пасток: виділити будь-який об'єкт → угорі Inspector <b>Tag</b> → <b>Add Tag…</b> → <b>+</b> → <code>Trap</code> → Save. (Так само, як тег <code>Crate</code> в уроці 5.)</li>
+    <li>Відкрити <code>LevelTemplate</code>. Новий порожній об'єкт <code>Saw</code>: Tag = <code>Trap</code>. <b>Sprite Renderer</b> зі спрайтом <code>Items/Saw</code>, Order in Layer <b>4</b>. <b>Circle Collider 2D</b> з <b>Is Trigger</b>, Radius <b>0.4</b> — пилка не штовхає, а тільки «відчуває», хто її торкнувся.</li>
+    <li>Пилка крутиться. Виділити <code>Saw</code>, Window → Animation → <b>Animation</b> → Create, назвати <code>SawSpin</code> і зберегти в <code>Assets/Animations</code>. Unity сама додасть пилці <b>Animator</b>. <b>Add Property</b> → Transform → <b>Rotation</b> → <b>+</b>. Унизу з'являться два ключі (на 0:00 і 1:00). Клацнути правий ключ (1:00) і в рядку Rotation.z вписати <b>−360</b> — повний оберт за одну секунду. Лівий ключ лишити з z = 0.</li>
+  </ol>
+  <figure><img src="img/v2-l07-spin.png" alt="Анімація SawSpin" loading="lazy"><figcaption>Кліп SawSpin: Rotation.z від 0 до −360 за 1 секунду</figcaption></figure>
+  <div class="note">Пограй: пилка крутиться за годинниковою стрілкою (мінус — за стрілкою, плюс — проти). Кліп сам повторюється по колу: у кліпа, зробленого у вікні Animation, вже стоїть галочка <b>Loop Time</b>.</div>
+  <ol start="4">
+    <li>Ще один порожній об'єкт <code>Pit</code> (яма): Tag = <code>Trap</code>. Sprite Renderer зі спрайтом <code>Traps/Pit</code>, Order in Layer <b>1</b> (над травою, під ящиками й героєм). Circle Collider 2D з <b>Is Trigger</b>, Radius <b>0.2</b> — маленьке коло в центрі: герой падає, тільки коли справді ступив у яму, а не коли пройшов поруч. Ще <b>Audio Source</b> без Play On Awake (знадобиться в занятті 2).</li>
+    <li>Перетягнути <code>Saw</code> і <code>Pit</code> у <code>Assets/Prefabs</code>, а з шаблону видалити (шаблон лишається порожнім).</li>
+    <li>Двічі клацнути префаб <code>Player</code>. Variables — дві нові змінні:
+      <table>
+        <tr><th>Назва</th><th>Тип</th><th>Значення</th></tr>
+        <tr><td><code>start</code></td><td>Vector 2</td><td>0, 0 — сюди граф сам запише, де герой стоїть на початку</td></tr>
+        <tr><td><code>hurtSound</code></td><td>Audio Clip</td><td><code>Hurt</code> — звук «ой»</td></tr>
+      </table></li>
+    <li>Граф <code>Player</code>, нова група «Старт: запам'ятати, де я стою». Подія <b>On Start</b> спрацьовує один раз, коли рівень почався. Тоді записати в <code>start</code> місце героя: Rigidbody 2D → <b>Get Position</b>.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Start</span><i>→</i><span>Set start = Rigidbody 2D: Position</span></div>
+  <figure><img src="img/v2-l07-start.png" alt="Група Старт" loading="lazy"></figure>
+  <ol start="8">
+    <li>Група «Пастка: назад на старт». Як і з ящиками в уроці 5, герой сам відчуває, чого торкнувся: <b>On Trigger Enter 2D</b> → <b>Compare Tag</b> «Trap» → <b>If</b>. Якщо так: Rigidbody 2D → <b>Set Position</b> = <code>start</code> (герой миттю переноситься на старт), <b>Play One Shot</b> з <code>hurtSound</code>, а потім <b>Trigger Custom Event</b> з назвою <code>Hit</code> — герой каже сам собі «мене вдарило». Поле Target лишити як є — <b>This</b>, тобто «сам собі».</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Trap»</span><i>→</i><span>If</span><i>→</i><span>Set Position = start</span><i>→</i><span>Play One Shot (hurtSound)</span><i>→</i><span>Trigger Custom Event «Hit»</span></div>
+  <figure><img src="img/v2-l07-trap.png" alt="Група Пастка: назад на старт" loading="lazy"></figure>
+  <ol start="9">
+    <li>Група «Удар: спалах і трясіння». Подія <b>Custom Event</b> з тією самою назвою <code>Hit</code> (великі й малі літери — точно так само). Клацнути цю подію і в Graph Inspector позначити <b>Coroutine</b>: тільки тоді в рядку можна чекати (<b>Wait For Seconds</b>).</li>
+    <li>Далі в один рядок:
+      <ul>
+        <li>Sprite Renderer → <b>Set Color</b> — червоний (R 255, G 90, B 90, A 255): герой спалахнув.</li>
+        <li>Камера смикнулася: Transform → <b>Translate</b> (на 0.15, 0.1, 0). Ціль (Target) — камера: вузол <b>Camera → Get Main</b> (камера рівня з тегом MainCamera) під'єднати до Target.</li>
+        <li><b>Wait For Seconds</b> 0.05.</li>
+        <li>Translate (−0.3, −0.2, 0) — у протилежний бік удвічі далі, знову з Get Main. Wait 0.05.</li>
+        <li>Translate (0.15, 0.1, 0) — і ще з Get Main. Wait 0.1.</li>
+        <li>Set Color білий — герой знову звичайний.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">Custom Event «Hit» (Coroutine)</span><i>→</i><span>Color червоний</span><i>→</i><span>Translate 0.15, 0.1</span><i>→</i><span>Wait 0.05</span><i>→</i><span>Translate −0.3, −0.2</span><i>→</i><span>Wait 0.05</span><i>→</i><span>Translate 0.15, 0.1</span><i>→</i><span>Wait 0.1</span><i>→</i><span>Color білий</span></div>
+  <figure><img src="img/v2-l07-hit.png" alt="Група Удар: спалах і трясіння" loading="lazy"></figure>
+  <div class="note">Чому камера повертається рівно на місце: 0.15 − 0.3 + 0.15 = 0 і 0.1 − 0.2 + 0.1 = 0. Три поштовхи разом дають нуль. Хочеш трясіння сильніше — збільш усі числа однаково (наприклад 0.25, −0.5, 0.25).</div>
+  <div class="note">Пограй: постав префаб <code>Saw</code> і префаб <code>Pit</code> на будь-який рівень і зайди в них. Герой опиняється на старті, червоніє, камера смикається, чути «ой». Після гри — прибрати їх або натиснути R.</div>
+
+  <h3>Заняття 2. Ящик засипає яму; рівень 5</h3>
+  <ol start="11">
+    <li>Двічі клацнути префаб <code>Pit</code>. Variables:
+      <table>
+        <tr><th>Назва</th><th>Тип</th><th>Значення</th></tr>
+        <tr><td><code>filled</code></td><td>Sprite</td><td><code>Traps/PitFilled</code> — яма з ящиком усередині</td></tr>
+        <tr><td><code>sound</code></td><td>Audio Clip</td><td><code>Drop</code> — «гуп»</td></tr>
+      </table></li>
+    <li>Script Machine з новим графом <code>Pit</code>. Одна група «Яма: ящик засипає мене»: щось зайшло в яму з тегом <code>Crate</code> — ящик зникає (<b>Destroy</b>; під'єднати не сам Collider, а вузол <b>Component → Get Game Object</b> від нього — інакше зникне тільки колайдер), яма показує ящик усередині, її колайдер вимикається (<b>Circle Collider 2D → Set Enabled</b> = false) і чути «гуп».</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Crate»</span><i>→</i><span>If</span><i>→</i><span>Destroy (Collider → Game Object)</span><i>→</i><span>Set Sprite = filled</span><i>→</i><span>Circle Collider 2D enabled = false</span><i>→</i><span>Play One Shot (sound)</span></div>
+  <figure><img src="img/v2-l07-pit.png" alt="Граф ями" loading="lazy"></figure>
+  <div class="note">Колайдер вимкнено — і яма більше не пастка: герой ходить по ній, як по підлозі. Пилка ж не реагує на ящики, бо її ніхто не просив: у неї навіть немає графа. Пастку робить пасткою тільки тег <code>Trap</code>, а «назад на старт» робить сам герой.</div>
+  <ol start="13">
+    <li>Новий рівень: копія <code>LevelTemplate</code> (Ctrl+D), назвати <code>Level5</code> (або як заведено в дитини). Build Profiles → Scene List: додати його після рівня 4.</li>
+    <li>Намалювати рівень 5 за схемою: стіни з палітри, пилки й ями — префаби <code>Saw</code> і <code>Pit</code> (у сцені вони складаються в об'єкт <code>Traps</code>), ящики — <code>Crate</code>, монетки, прапорець <code>Exit</code> — на <b>F</b>, героя — на <b>P</b>. Під ямою — трава.</li>
+  </ol>
+  <figure><img src="img/v2-l07-scheme.png" alt="Схема рівня 5" loading="lazy"><figcaption>Схема рівня 5: ями в рядку 5 (у проході в стіні) і в рядку 4 (перед прапорцем). X = стовпець − 9.5, Y = 5.5 − рядок</figcaption></figure>
+  <ol start="15">
+    <li>Грати. Спершу ліва кімната: пилки й яма стоять просто посеред трави — можна обійти, а можна навмисно зайти й подивитися, що буде. Потім прохід у стіні закрито ямою: перед нею ящик, його треба заштовхати в яму. Праворуч — ще одна яма, вже перед самим прапорцем. Ящик для неї стоїть унизу під ямою, і штовхнути його вгору не можна: під ним стіна. Тут допоможуть руки. Рівень 5 поки останній, тож прапорець веде на рівень 1.</li>
+  </ol>
+  <figure><img src="img/v2-l07-level5.png" alt="Рівень 5 на початку" loading="lazy"><figcaption>Рівень 5 на початку</figcaption></figure>
+  <figure><img src="img/v2-l07-filled.png" alt="Перша яма засипана" loading="lazy"><figcaption>Ящик заштовхнули в першу яму: тепер у ній видно ящик, і герой іде по ній на той бік</figcaption></figure>
+  <figure><img src="img/v2-l07-pull.png" alt="Герой веде ящик угору" loading="lazy"><figcaption>Герой стоїть збоку, тримає E й іде вгору — ящик їде поруч у своєму стовпці просто в яму</figcaption></figure>
+  <div class="note">Для батьків: розв'язок — зі старту вниз до рядка 5, стати ліворуч від ящика (стовпець 4) і штовхати його праворуч аж у яму в проході (рядок 5, стовпець 8). Пройти по засипаній ямі, униз (стовпець 9) до нижнього рядка й праворуч до ящика в кутку (рядок 9, стовпець 14): підійти зліва впритул, затиснути E і йти вгору стовпцем 13 до рядка 4 — ящик їде поруч і падає в яму (рядок 4, стовпець 14). Відпустити E, праворуч по засипаній ямі до прапорця. Пилки (рядок 3, стовпець 4; рядок 7, стовпці 6 і 11) просто обходити. Ящик застряг не там — R.</div>
+  <div class="note">Чому руками можна вести ящик угору, хоч хапаєш його збоку: поки E затиснута, ящик отримує ту саму швидкість, що й герой (урок 5). Герой іде вгору — і ящик іде вгору, поруч із ним. Так ящик можна посунути туди, куди штовхнути не виходить.</div>
+</section>
+
 <section id="next">
   <h2><span class="n">…</span>Далі в курсі</h2>
   <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
   <table>
     <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>7</td><td>пилка й яма: торкнувся — назад до входу в кімнату; ящик засипає яму</td><td>спалах і трясіння камери при ударі</td><td>5</td></tr>
     <tr><td>8</td><td>кімнати: камера перестрибує, своя точка старту в кожній кімнаті</td><td>затемнення між кімнатами</td><td>6: кнопка в кімнаті 2 відчиняє ворота в кімнаті 1</td></tr>
     <tr><td>9</td><td>кольорові ключі й замки, значки ключів на екрані</td><td>іскри, коли підняв ключ</td><td>7: ключі в різних кімнатах</td></tr>
     <tr><td>10</td><td>три серця; шипи за таймером</td><td>мерехтіння героя</td><td>8</td></tr>
