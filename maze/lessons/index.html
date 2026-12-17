@@ -102,6 +102,7 @@
   <a href="#l7"><b>7</b>Пилка й яма</a>
   <a href="#l8"><b>8</b>Кімнати</a>
   <a href="#l9"><b>9</b>Ключі й замки</a>
+  <a href="#l10"><b>10</b>Серця й шипи</a>
   <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
@@ -751,12 +752,111 @@ git merge main</code></pre></div>
   <div class="note">Чому ми не пишемо ключі на «дошку» Scene-змінних, як кнопки: кишеню треба ще й показати на екрані, а значок і так світиться або ні. Одна річ замість двох: значок — це і кишеня, і табличка для гравця.</div>
 </section>
 
+<section id="l10">
+  <h2><span class="n">10</span>Три серця і шипи</h2>
+  <p class="goal">Ціль: угорі праворуч — три серця. Пастка, як і раніше, повертає героя на старт, але тепер ще й забирає одне серце, а герой кілька секунд мерехтить: поки мерехтить, його не можна поранити. Серця скінчилися — рівень починається заново, точно як від R. Нова пастка — <b>шипи</b>: вони самі по таймеру вистрибують із підлоги й ховаються. Колються, тільки коли стирчать. Наприкінці дитина будує рівень 8, де треба вгадати момент: пройти, поки шипи сховані.</p>
+  <div class="tags"><span class="tag">≈ 2 заняття</span><span class="tag">Object-змінні префаба</span><span class="tag">Custom Event</span><span class="tag">Concat і GameObject Find</span><span class="tag">For Loop</span><span class="tag">While Loop</span><span class="tag">Boolean-значення</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Урок 7 зроблено: у графі <code>Player</code> є група «Пастка: назад на старт», і вона закінчується вузлом <b>Trigger Custom Event</b> з назвою <code>Hit</code>. Серця «підслухають» саме цей <code>Hit</code>. Якщо в дитини пастка зроблена інакше — в кінець її рядка додати Trigger Custom Event «Hit».</li>
+      <li>Пилка й яма мають Tag = <code>Trap</code>. Шипи отримають той самий тег — і героя для них міняти не доведеться.</li>
+      <li>Герой на всіх рівнях — це префаб <code>Player</code> (у Hierarchy його ім'я синє). Змінні, додані в префаб, тоді з'являться на кожному рівні самі. Якщо на якомусь рівні герой не префаб — видалити його й перетягнути туди <code>Player</code> з <code>Assets/Prefabs</code>.</li>
+      <li>Напис з монетами — у префабі <code>HUD</code>, і він стоїть на кожному рівні (урок 9). Серця додамо туди ж.</li>
+      <li>Клавіша R працює (урок 4): група «R — почати рівень заново» у графі <code>Player</code>. Коли серця скінчаться, ми зробимо те саме, що R.</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Серця і мерехтіння</h3>
+  <p>Скільки сердець лишилося, пам'ятає сам герой — у змінній <code>hearts</code>. Це змінна префаба, тож на кожному рівні герой починає з трьома серцями: рівень завантажився — і змінна знову 3. Тому окремо «наповнювати серця» не треба.</p>
+  <ol>
+    <li>Двічі клацнути префаб <code>HUD</code> у <code>Assets/Prefabs</code>. Правою кнопкою на <code>HUD</code> у Hierarchy → <b>UI → Image</b>, назвати <code>Heart1</code> — саме так, буква в букву: герой шукатиме серце за цим ім'ям.</li>
+    <li>Rect Transform: квадратик Anchor Presets → з затиснутим <b>Shift</b> вибрати <b>правий верхній</b>. Pos X <b>−240</b>, Pos Y <b>−30</b>, Width <b>100</b>, Height <b>100</b>. Image: Source Image = <code>Sprites/UI/Heart</code>, позначити <b>Preserve Aspect</b>.</li>
+    <li>Ctrl+D двічі: <code>Heart2</code> (Pos X <b>−140</b>) і <code>Heart3</code> (Pos X <b>−40</b>, найправіше). Вийти з префаба — стрілка «&lt;» над Hierarchy. Серця з'явилися на всіх рівнях одразу.</li>
+    <li>Двічі клацнути префаб <code>Player</code>. У його Variables додати три змінні:
+      <table>
+        <tr><th>Назва</th><th>Тип</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td><code>hearts</code></td><td>Integer</td><td><b>3</b></td><td>скільки сердець лишилося</td></tr>
+        <tr><td><code>safe</code></td><td>Boolean</td><td>не позначено</td><td>«мене зараз не можна поранити» (поки мерехчу)</td></tr>
+        <tr><td><code>noHeart</code></td><td>Sprite</td><td><code>UI/HeartEmpty</code></td><td>порожнє сіре серце для HUD</td></tr>
+      </table>
+      Вийти з префаба.</li>
+  </ol>
+  <figure><img src="img/v2-l10-hurt.png" alt="Одне серце порожнє" loading="lazy"><figcaption>Герой щойно наступив на шипи: він знову на старті, третє серце сіре, а сам він мерехтить</figcaption></figure>
+  <ol start="5">
+    <li>Граф <code>Player</code>, нова група «Серця: удар забирає серце». Подія — <b>Custom Event</b> з назвою <code>Hit</code> (точно так, як в уроці 7). Таких подій у графі тепер дві: «Удар» робить спалах і трясіння, а ця — рахує серця. Обидві спрацьовують на один <code>Hit</code>. Coroutine тут <b>не</b> позначати. Далі в один рядок:
+      <ul>
+        <li><b>Чи можна мене поранити?</b> <b>If</b>, умова — змінна <code>safe</code>. Далі тягнемо дріт від виходу <b>False</b>: «не захищений — рахуємо удар». Вихід True лишається порожнім: поки герой мерехтить, удар серця не забирає.</li>
+        <li><b>Захиститися одразу.</b> <b>Set Variable</b> (Object) <code>safe</code>. У Set Variable немає галочки для значення, тому значення дає окремий вузол: правою кнопкою → пошук «Boolean» → вузол <b>Boolean</b>, галочку <b>позначити</b>, під'єднати до Set Variable.</li>
+        <li><b>Серце стає сірим.</b> Image → <b>Set Sprite</b>, значення — змінна <code>noHeart</code>. Target — <b>GameObject → Find</b>, а в Name — <b>Concat</b> з двох шматків: <b>String</b>-вузол із текстом <code>Heart</code> і змінна <code>hearts</code>. Сердець 3 — виходить <code>Heart3</code>, найправіше серце.</li>
+        <li><b>Мінус одне.</b> <b>Set Variable</b> <code>hearts</code> = <b>Subtract</b>: зверху змінна <code>hearts</code>, знизу <b>1</b>.</li>
+        <li><b>Ще є серця?</b> <b>If</b>, умова — <b>Greater</b>: <code>hearts</code> більше за <b>0</b>.
+          <ul>
+            <li><b>True</b> → <b>Trigger Custom Event</b> з назвою <code>Blink</code> — мерехтіти (наступна група).</li>
+            <li><b>False</b> → усе, як у групі «R — почати рівень заново»: <b>Set Variable</b> (App) <code>coins</code> = <code>coinsAtStart</code> (App), потім <b>Load Scene</b> з ім'ям цієї сцени (<b>Get Active Scene</b> → <b>Get Name</b>). Ці вузли можна виділити в групі R, Ctrl+C і Ctrl+V сюди, а потім з'єднати.</li>
+          </ul></li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">Custom Event «Hit»</span><i>→</i><span>If (safe) → False</span><i>→</i><span>Set safe = ✓</span><i>→</i><span>Find («Heart» + hearts): Set Sprite = noHeart</span><i>→</i><span>Set hearts = hearts − 1</span><i>→</i><span>If (hearts &gt; 0)</span><i>→</i><span>True: Trigger «Blink» <small>/</small> False: coins = coinsAtStart, Load Scene (ця сцена)</span></div>
+  <figure><img src="img/v2-l10-hearts.png" alt="Група Серця: удар забирає серце" loading="lazy"><figcaption>Зліва If дивиться на <code>safe</code> і йде далі з виходу False. Під Set Sprite — Concat «Heart» + hearts і Find. Праворуч два шляхи: мерехтіти або почати рівень заново</figcaption></figure>
+  <div class="note">Чому <code>safe</code> = ✓ стоїть <b>першим</b>, ще до сердець. Буває, що герой торкається пастки двічі за одну мить: тілом і рукою (руки з уроку 5 трохи стирчать). Без захисту другий удар забрав би ще одне серце, а коли сердець уже 0 і рівень саме перезавантажується — шукав би серце <code>Heart0</code>, якого немає, і в консолі з'явилася б червона помилка. А так другий удар бачить <code>safe</code> = ✓ і нічого не робить. Повертається <code>safe</code> у «не позначено» тільки після мерехтіння, а при новому завантаженні рівня — сам, бо це змінна префаба.</div>
+  <ol start="6">
+    <li>Нова група «Мерехтіння: мене не можна поранити». Подія <b>Custom Event</b> з назвою <code>Blink</code>; у Graph Inspector позначити <b>Coroutine</b> (будемо чекати).</li>
+    <li>Далі <b>For Loop</b> — «повторити кілька разів»: First <b>0</b>, Last <b>8</b>, Step <b>1</b> — вісім разів. У For Loop два виходи: <b>Exit</b> угорі («повтори скінчилися») і <b>Body</b> під ним («що повторювати»). Щоб дроти не перехрещувались, те, що повторюється, ставимо <b>рядком нижче</b>: від <b>Body</b> — Sprite Renderer → <b>Set Enabled</b> (галочка <b>не</b> позначена: героя не видно) → <b>Wait For Seconds</b> <b>0.1</b> → Sprite Renderer → <b>Set Enabled</b> (галочка позначена: видно) → <b>Wait For Seconds</b> <b>0.1</b>.</li>
+    <li>А від <b>Exit</b> — далеко праворуч у головному рядку — <b>Set Variable</b> <code>safe</code>, ліворуч під ним вузол <b>Boolean</b> <b>без</b> галочки. Тепер героя знову можна поранити. 8 × (0.1 + 0.1) = 1.6 секунди захисту.</li>
+  </ol>
+  <div class="chain"><span class="ev">Custom Event «Blink» (Coroutine)</span><i>→</i><span>For Loop 0…8</span><i>→</i><span>Body: Set Enabled ✗ → Wait 0.1 → Set Enabled ✓ → Wait 0.1</span><i>→</i><span>Exit: Set safe = ✗</span></div>
+  <figure><img src="img/v2-l10-blink.png" alt="Група Мерехтіння" loading="lazy"><figcaption>Нижній рядок (Body) повторюється 8 разів; коли повтори скінчилися, Exit у верхньому рядку знімає захист</figcaption></figure>
+  <div class="note">Мерехтимо вмиканням і вимиканням Sprite Renderer, а не кольором: колір зайнятий червоним спалахом з уроку 7, і вони б заважали одне одному.</div>
+  <div class="note">Пограй: рівень 5 (пилка й ями). Зачепити пилку — герой на старті, третє серце сіре, герой мерехтить. Ще раз і ще раз — після третього рівень починається заново: три серця, монет стільки, скільки було на початку рівня. Нічого на рівні 5 для цього робити не треба: серця живуть у префабах <code>Player</code> і <code>HUD</code>.</div>
+
+  <h3>Заняття 2. Шипи й рівень 8</h3>
+  <ol start="9">
+    <li>Відкрити <code>LevelTemplate</code>. Новий порожній об'єкт <code>Spikes</code>, Tag = <code>Trap</code>. Sprite Renderer зі спрайтом <code>Items/SpikesDown</code> (шипи сховані), Order in Layer <b>1</b> — як яма, по підлозі.</li>
+    <li><b>Box Collider 2D</b>: <b>Is Trigger</b>, Size X <b>0.8</b>, Y <b>0.8</b>. І <b>зняти галочку</b> біля назви компонента Box Collider 2D: поки шипи сховані, колайдера немає, і вони не колються.</li>
+    <li>Variables:
+      <table>
+        <tr><th>Назва</th><th>Тип</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td><code>up</code></td><td>Sprite</td><td><code>Items/Spikes</code></td><td>шипи стирчать</td></tr>
+        <tr><td><code>down</code></td><td>Sprite</td><td><code>Items/SpikesDown</code></td><td>шипи сховані</td></tr>
+        <tr><td><code>time</code></td><td>Float</td><td><b>1.5</b></td><td>скільки секунд стирчать і скільки сховані</td></tr>
+        <tr><td><code>delay</code></td><td>Float</td><td><b>0</b></td><td>скільки чекати на самому початку</td></tr>
+      </table></li>
+    <li>Script Machine → New, граф <code>Spikes</code>, група «Шипи: вгору-вниз». Подія <b>On Start</b>; у Graph Inspector позначити <b>Coroutine</b>. Далі в один рядок:
+      <ul>
+        <li><b>Wait For Seconds</b>, Seconds — змінна <code>delay</code>.</li>
+        <li><b>While Loop</b> — «повторювати, поки умова правдива». Умова — вузол <b>Boolean</b> з <b>позначеною</b> галочкою: правда завжди, тож шипи ходять вгору-вниз без кінця. Від виходу <b>Body</b>:</li>
+        <li>Sprite Renderer → <b>Set Sprite</b> = <code>up</code> → Box Collider 2D → <b>Set Enabled</b> (позначено) → <b>Wait For Seconds</b> <code>time</code>;</li>
+        <li>Sprite Renderer → <b>Set Sprite</b> = <code>down</code> → Box Collider 2D → <b>Set Enabled</b> (не позначено) → <b>Wait For Seconds</b> <code>time</code>.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">On Start (Coroutine)</span><i>→</i><span>Wait (delay)</span><i>→</i><span>While (✓)</span><i>→</i><span>Set Sprite up → Collider ✓ → Wait (time)</span><i>→</i><span>Set Sprite down → Collider ✗ → Wait (time)</span></div>
+  <figure><img src="img/v2-l10-spikes.png" alt="Група Шипи: вгору-вниз" loading="lazy"><figcaption>While з постійною правдою повторює свій Body без кінця; у Body шипи то стирчать, то ховаються</figcaption></figure>
+  <div class="note"><b>Обережно з While!</b> Без Wait For Seconds усередині «без кінця» станеться за одну мить, і Unity зависне — доведеться закривати її силою. Спершу перевір, що обидва Wait стоять у рядку, і тільки тоді натискай Play.</div>
+  <ol start="13">
+    <li>Перетягнути <code>Spikes</code> у <code>Assets/Prefabs</code>, із шаблону видалити. Правою кнопкою на префабі <code>Spikes</code> → Create → <b>Prefab Variant</b>, назвати <code>SpikesLate</code>, у ньому <code>delay</code> = <b>1.5</b>. Ці шипи починають на пів такту пізніше: коли <code>Spikes</code> стирчать, <code>SpikesLate</code> сховані, і навпаки.</li>
+  </ol>
+  <div class="note">Героя для шипів змінювати не треба: у шипів тег <code>Trap</code>, тож група «Пастка» з уроку 7 повертає героя на старт і шле <code>Hit</code>, а серця рахують удар. А якщо герой стоїть на схованих шипах, і вони вистрибують просто під ним, — колайдер вмикається, і герой теж «наступає» на пастку.</div>
+  <ol start="14">
+    <li>Новий рівень: копія <code>LevelTemplate</code> (Ctrl+D), назвати <code>Level8</code> (або як заведено в дитини). Build Profiles → Scene List: додати його після рівня 7.</li>
+    <li>Дві кімнати поруч: кімната 1 від X −9 до X 9, кімната 2 від X 9 до X 27. Намалювати обидві за схемою. Отвір між кімнатами — у рядках 5 і 6 (на схемі — зелені стрілки). Два префаби <code>Room</code> у <code>Rooms</code>: X <b>0</b> і X <b>18</b>, обидва Y 0.</li>
+    <li>Предмети за схемою. Кімната 1: <code>Spikes</code> у стовпці 6 (рядки 5 і 6) — на схемі шипи, що стирчать; <code>SpikesLate</code> у стовпці 10 (рядки 5 і 6) — на схемі сховані шипи; три монетки, травичка. Кімната 2: червона кнопка <code>ButtonRed</code>, ящик, чотири <code>Spikes</code> квадратом 2 × 2, за ними двоє червоних воріт <code>GateRed</code>, пилка, три монетки і прапорець <code>Exit</code>. Героя — на <b>P</b>.</li>
+  </ol>
+  <figure><img src="img/v2-l10-scheme.png" alt="Схема рівня 8" loading="lazy"><figcaption>Схема рівня 8. Кімната 1: X = стовпець − 9.5; кімната 2: X = стовпець + 8.5; в обох Y = 5.5 − рядок</figcaption></figure>
+  <ol start="17">
+    <li>Грати. Між героєм і рештою кімнати дві стіни з отворами, а в отворах — шипи, які стирчать по черзі. Почекати біля перших, поки сховаються, — і швиденько в середину. Там почекати, поки сховаються другі (а перші якраз вистрибнуть), — і далі. У кімнаті 2 ворота відчиняє кнопка: ящик штовхнути вгору на неї. Тоді вгадати момент і пробігти крізь квадрат шипів і відчинені ворота до прапорця. Рівень 8 поки останній, тож прапорець веде на рівень 1.</li>
+  </ol>
+  <figure><img src="img/v2-l10-level8.png" alt="Рівень 8, кімната 1" loading="lazy"><figcaption>Початок: перші шипи стирчать, другі сховані; угорі праворуч — три серця</figcaption></figure>
+  <figure><img src="img/v2-l10-room2.png" alt="Рівень 8, кімната 2" loading="lazy"><figcaption>Кімната 2: ящик уже на кнопці, ворота відчинені, тепер — дочекатися, поки шипи сховаються</figcaption></figure>
+  <div class="note">Для батьків: розв'язок — від старту до рядка 5, стати перед першими шипами (стовпець 5). Щойно вони сховалися — праворуч у середину (стовпець 8) і чекати: тепер сховалися другі — праворуч крізь стовпець 10 і по рядку 5 у кімнату 2. Там униз уздовж стовпця 3 до рядка 9, на крок праворуч під ящик (стовпець 4) і вгору: ящик їде до стіни й стає на кнопку (рядок 2, стовпець 4), ворота відчиняються. Назад на рядок 5, праворуч до стовпця 11, дочекатися, поки шипи сховаються, — і крізь стовпці 12–13 і ворота, потім угору до прапорця (рядок 3, стовпець 16). Пилка в нижній кишені кімнати 2 стоїть біля монетки — її краще обходити. Серця скінчилися — рівень починається заново сам; ящик застряг не там — R.</div>
+  <div class="note">Для батьків: у першій версії курсу була помилка — коли герой отримував удар саме тоді, коли гра вже закінчувалася, граф шукав серце з номером −1, і в консолі з'являлася червона помилка. Тут цього не буде: <code>safe</code> = ✓ ставиться першим кроком, і після останнього серця його ніхто не знімає, аж поки рівень не завантажиться заново.</div>
+</section>
+
 <section id="next">
   <h2><span class="n">…</span>Далі в курсі</h2>
   <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
   <table>
     <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>10</td><td>три серця; шипи за таймером</td><td>мерехтіння героя</td><td>8</td></tr>
     <tr><td>11</td><td>важіль: коротко натиснути E поруч — перемикає свій колір</td><td>клацання й малюнок важеля</td><td>9: важливий порядок перемикань</td></tr>
     <tr><td>12</td><td>бджола літає по лінії</td><td>махає крилами</td><td>10</td></tr>
     <tr><td>13</td><td>житель з підказкою (коротко натиснути E)</td><td>хмаринка з текстом</td><td>11: підказка в кімнаті 1 про кімнату 3</td></tr>
