@@ -108,6 +108,7 @@
   <a href="#l13"><b>13</b>Житель з підказкою</a>
   <a href="#l14"><b>14</b>Лазер</a>
   <a href="#l15"><b>15</b>Бомби</a>
+  <a href="#l16"><b>16</b>Великий рівень</a>
   <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
@@ -1377,12 +1378,134 @@ git merge main</code></pre></div>
   <div class="note">Для батьків: тріснуті стіни виглядають інакше навмисно — у грі це домовленість «тут можна пройти, якщо знаєш як». Хай дитина сама помітить тріщини в кімнаті 2 після підказки жителя. Коли вона будуватиме свій рівень (урок 18), схованка за тріснутою стіною — найпростіший секрет, який можна сховати.</div>
 </section>
 
+<section id="l16">
+  <h2><span class="n">16</span>Великий рівень: камера їде за героєм</h2>
+  <p class="goal">Ціль: досі рівень був одним екраном або кількома кімнатами, і камера <b>стрибала</b> з кімнати в кімнату. Тепер рівень — <b>одна велика місцевість</b> на чотири екрани (36 × 20 клітинок), без стін між кімнатами. Камера <b>плавно їде за героєм</b>, ніби її тягнуть на гумці, і зупиняється біля країв рівня — ніколи не показує, що там, за стінами. Бо кімнат немає, з'являються <b>сині прапорці-збереження</b>: пастка повертає героя до останнього прапорця, а не на самий початок. Наприкінці — <b>скарб</b>: великий червоний самоцвіт, конфеті й чарівний звук, а за ним прапорець-вихід. Рівень 14 поєднує все, що дитина вже вміє.</p>
+  <div class="tags"><span class="tag">≈ 3 заняття</span><span class="tag">On Late Update</span><span class="tag">Lerp — плавно ближче</span><span class="tag">Delta Time</span><span class="tag">Clamp — не за край</span><span class="tag">Vector 3: Create</span><span class="tag">Flow-змінна</span><span class="tag">прапорець-збереження</span><span class="tag">конфеті (Particle System)</span><span class="tag">рівень 14 — усе разом</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Спершу <code>git merge main</code>. Після нього в <code>Sprites/Items</code> є <code>CheckpointOff</code> (сірий прапорець, опущений) і <code>CheckpointOn</code> (синій, піднятий). Самоцвіт <code>Items/GemRed</code>, звук <code>Magic</code> і білий квадратик <code>UI/Square</code> (урок 8) уже є.</li>
+      <li>Урок 7: у героя є змінна <code>start</code>, а пастки кидають його на <code>start</code>. Урок 8: граф <code>Room</code> — його перша половина («герой зайшов → його <code>start</code> = де він стоїть») стане прапорцем-збереженням.</li>
+      <li>Урок 9: граф ключа <code>Key</code> та іскри <code>Sparkles</code> — скарб зроблено з них.</li>
+      <li>Префаби для рівня 14: <code>Crate</code> і руки (урок 5), <code>ButtonRed</code> і <code>GateRed</code> (6), <code>KeyBlue</code> і <code>LockBlue</code> (9), <code>Spikes</code> (10), <code>Bee</code> (12), <code>Villager</code> (13), <code>Laser</code> (14), <code>Bomb</code>, <code>Barrel</code>, <code>CrackedWall</code> (15), прапорець-вихід <code>Exit</code>, R і монетки (4). Якщо якогось уроку дитина ще не зробила — цю частину рівня можна пропустити: на клітинках цієї речі просто трава.</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Великий рівень і камера, що їде за героєм</h3>
+  <p>Як це працює: щокадру камера питає «де я?» і «де герой?» і переїжджає <b>трошки ближче</b> до героя — на 8 % відстані, що лишилася. Далеко — 8 % це багато, камера мчить; близько — 8 % це крихта, камера м'яко пригальмовує. Так і виходить плавність. Це робить вузол <b>Lerp</b> («де я», «де герой», «яку частку шляху проїхати»). А потім друге правило: <b>Clamp</b> — «не менше ніж… і не більше ніж…». Камера не заїжджає лівіше, правіше, вище чи нижче за свої межі, тож за стінами рівня ніколи не видно порожнечі.</p>
+  <ol>
+    <li>Новий рівень: копія <code>LevelTemplate</code> (Ctrl+D), назвати <code>Level14</code> (або як заведено в дитини). Build Profiles → Scene List: додати його після рівня 13.</li>
+    <li>Підлога й стіни за схемою (вона нижче, у занятті 3: ціла карта і дві половинки). Рівень тепер <b>один</b>, без кімнат: 36 стовпців і 20 рядків. Лівий верхній кут — там, де й завжди (X −9, Y 5), а далі все праворуч і вниз: правий край на X 27, нижній — на Y −15. Для <b>всіх</b> клітинок одна формула: X = стовпець − 9.5, Y = 5.5 − рядок. Траву — пензлем на весь прямокутник, стіни — цеглою за схемою. Там, де на схемі ворота, замок, шипи чи тріснута стіна, — лише трава: ці речі — префаби, вони прийдуть у занятті 3. Префабів <code>Room</code> у цьому рівні <b>немає</b>.</li>
+    <li>Героя — на <b>P</b> (рядок 3, стовпець 3: X −6.5, Y 2.5). Play і піти праворуч: камера стоїть, а герой тікає за край екрана. Саме це й лагодимо.</li>
+    <li>У Hierarchy рівня виділити <code>Main Camera</code>. Add Component → <b>Variables</b>, шість змінних:
+      <table>
+        <tr><th>Змінна</th><th>Тип</th><th>Значення</th><th>Що це</th></tr>
+        <tr><td><code>hero</code></td><td>Game Object</td><td>перетягнути <code>Player</code> з Hierarchy</td><td>за ким їхати</td></tr>
+        <tr><td><code>speed</code></td><td>Float</td><td><b>5</b></td><td>наскільки швидко наздоганяти</td></tr>
+        <tr><td><code>minX</code></td><td>Float</td><td><b>0</b></td><td>лівіше не можна</td></tr>
+        <tr><td><code>maxX</code></td><td>Float</td><td><b>18</b></td><td>правіше не можна</td></tr>
+        <tr><td><code>minY</code></td><td>Float</td><td><b>−10</b></td><td>нижче не можна</td></tr>
+        <tr><td><code>maxY</code></td><td>Float</td><td><b>0</b></td><td>вище не можна</td></tr>
+      </table>
+      Звідки числа: камера бачить 18 × 10 клітинок навколо себе. У лівому верхньому куті рівня вона стоїть точнісінько там, де стояла камера кімнати 1, — у (0, 0). У правому нижньому — там, де стояла б камера кімнати «праворуч і вниз», — у (18, −10). Рівень удвічі ширший за кімнату — maxX 18; удвічі вищий — minY −10.</li>
+    <li>На <code>Main Camera</code>: Add Component → <b>Script Machine</b> → New, граф <code>CameraFollow</code> (у <code>Assets/Scripts</code>). Перша група — «Камера: їду трохи ближче до героя»:
+      <ul>
+        <li>Подія <b>On Late Update</b> — це той самий Update, тільки <b>після</b> того, як усі інші вже рухалися в цьому кадрі. Герой уже став на нове місце, тепер камера.</li>
+        <li>→ <b>Set Variable</b>, вид <b>Flow</b>, назва <code>next</code> — «куди камера стане зараз». Flow-змінна живе тільки в цьому ланцюжку (як <code>hit</code> у лазера, урок 14), оголошувати її не треба.</li>
+        <li>Значення — вузол <b>Vector 3: Lerp</b> (у пошуку «Lerp», варіант Vector 3 з A, B, T):
+          A — <b>Transform: Get Position</b> (порожній Target — сама камера, «де я»);
+          B — Get Variable <code>hero</code> → <b>Transform: Get Position</b> («де герой»);
+          T — Get Variable <code>speed</code> і <b>Time: Get Delta Time</b> → <b>Multiply</b>. Delta Time — скільки секунд тривав кадр (1/60 ≈ 0.017), тож 5 × 0.017 ≈ 0.08: «проїхати 8 % шляху».</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">On Late Update</span><i>→</i><span>Set next (Flow) = Lerp (моя позиція, позиція героя, speed × Delta Time)</span></div>
+  <figure><img src="img/v2-l16-follow1.png" alt="Група Камера: їду трохи ближче до героя" loading="lazy"><figcaption>Lerp: «де я», «де герой» і «яку частку шляху проїхати за цей кадр»</figcaption></figure>
+  <ol start="6">
+    <li>Друга група — «Камера: але не за край рівня», праворуч від першої, той самий ряд:
+      <ul>
+        <li>Після Set Variable → <b>Transform: Set Position</b> (Target порожній — сама камера).</li>
+        <li>Значення — <b>Vector 3: Create</b> (у пошуку «Create Vector 3», варіант з X, Y, Z). <b>Z = −10</b> — камера завжди на 10 перед рівнем (Lerp тягнув би її до героя, який на Z 0, тому Z ставимо самі).</li>
+        <li>X — вузол <b>Mathf: Clamp</b> (варіант з трьома Float: Value, Min, Max): Value — Get Variable <code>next</code> (вид <b>Flow</b>) → <b>Vector 3: Get X</b>; Min — <code>minX</code>; Max — <code>maxX</code>. Clamp повертає число, якщо воно між Min і Max, а якщо вилізло — найближчу межу.</li>
+        <li>Y — так само ще один Clamp: <code>next</code> → <b>Get Y</b>, <code>minY</code>, <code>maxY</code>. Дві окремі Get Variable <code>next</code>, кожна біля свого Clamp, — дроти не перехрещуються.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">→</span><span>Set Position = Vector 3: Create (Clamp(next.x, minX, maxX), Clamp(next.y, minY, maxY), −10)</span></div>
+  <figure><img src="img/v2-l16-follow2.png" alt="Група Камера: але не за край рівня" loading="lazy"><figcaption>Clamp тримає камеру в межах: X від 0 до 18, Y від −10 до 0, Z завжди −10</figcaption></figure>
+  <ol start="7">
+    <li>Play. Пройтися героєм по рівню: камера наздоганяє його м'яко, а біля стін зупиняється — герой іде до самої стіни, а камера вже стоїть. Спробувати <code>speed</code> = 1 (лінива камера, відстає) і 20 (прилипла до героя). Повернути 5.</li>
+  </ol>
+  <div class="note">Чому спершу Lerp, а потім Clamp, а не навпаки: Clamp останній — його слово головне. Удар героя (урок 7) і вибух (урок 15) трясуть камеру вузлами Translate. Біля краю рівня Clamp у наступному ж кадрі повертає її назад у межі, тож трясіння не показує порожнечі за стіною (хіба що найперший поштовх вибуху — на 0.15 клітинки й на один кадр, 1/60 секунди, оком не помітно). Посередині рівня трясіння видно, як і раніше.</div>
+  <div class="note">Камера-«гумка» — тільки для великого рівня. У рівнях з кімнатами (урок 8) камеру ставить <code>Room</code>, і якби там був ще й <code>CameraFollow</code>, вони б тягнули камеру кожен до себе. Тому <code>CameraFollow</code> стоїть лише на камері рівня 14, а префаб <code>Main Camera</code> не змінюємо. І ще: межі 0…18 розраховані на екран 16 : 9 (як Game view за замовчуванням). На дуже широкому моніторі камера бачить ширше за 18 клітинок, і біля краю може визирнути трохи порожнечі.</div>
+
+  <h3>Заняття 2. Прапорець-збереження і скарб</h3>
+  <p>Як це працює: пастки кидають героя на його <code>start</code>. У рівнях з кімнатами <code>start</code> переписувала кожна кімната — двері, крізь які герой зайшов. У великому рівні кімнат немає, і бджола відправляла б героя аж на самий початок. Прапорець-збереження робить те саме, що перша половина графа <code>Room</code>: герой торкнувся — його <code>start</code> = де він стоїть. А щоб було видно, що збережено, прапорець піднімається й синіє.</p>
+  <ol start="8">
+    <li>Відкрити <code>LevelTemplate</code>, новий порожній об'єкт <code>Checkpoint</code>. Add Component → <b>Sprite Renderer</b>: спрайт <code>Items/CheckpointOff</code>, Order in Layer <b>10</b> (стоїть, як прапорець-вихід). Add Component → <b>Box Collider 2D</b>: <b>Is Trigger</b> ✓, Size <b>0.6</b> × <b>0.8</b> (як у <code>Exit</code>).</li>
+    <li>Add Component → Variables: <code>on</code>, тип <b>Sprite</b>, перетягнути <code>Items/CheckpointOn</code>.</li>
+    <li>Add Component → Script Machine → New, граф <code>Checkpoint</code>, група «Прапорець-збереження: тут мій старт». Відкрити граф <code>Room</code>, виділити рамкою вузли першої половини: <b>On Trigger Enter 2D</b>, <b>Compare Tag</b> (<code>Player</code>), <b>If</b>, <b>Get Attached Rigidbody</b>, <b>Get Position</b> (Rigidbody 2D), <b>Set Variable</b> <code>start</code> (Object, у верхнє поле — Collider з події). Ctrl+C, відкрити граф <code>Checkpoint</code>, Ctrl+V. Після Set Variable → <b>Sprite Renderer: Set Sprite</b>, значення — Get Variable <code>on</code>.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player»</span><i>→</i><span>If</span><i>→</i><span>Set start (героя) = його позиція</span><i>→</i><span>Set Sprite = on</span></div>
+  <figure><img src="img/v2-l16-checkpoint.png" alt="Граф Checkpoint" loading="lazy"><figcaption>Половина графа Room і ще один вузол: прапорець піднімається</figcaption></figure>
+  <ol start="11">
+    <li>Перетягнути <code>Checkpoint</code> у <code>Assets/Prefabs</code>, з шаблону видалити.</li>
+    <li><b>Конфеті.</b> У <code>LevelTemplate</code>: GameObject → Effects → <b>Particle System</b>, назвати <code>Confetti</code>, <b>Rotation X 0</b> (як іскри в уроці 9). Налаштувати:
+      <table>
+        <tr><th>Блок</th><th>Поле</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td>головний (Confetti)</td><td>Duration / Looping</td><td><b>1</b> / ✗</td><td>один раз</td></tr>
+        <tr><td></td><td>Start Lifetime</td><td>два числа: <b>1.2</b> і <b>2</b></td><td>папірці падають різний час</td></tr>
+        <tr><td></td><td>Start Speed</td><td>два числа: <b>3</b> і <b>6</b></td><td>розлітаються на кілька клітинок</td></tr>
+        <tr><td></td><td>Start Size</td><td>два числа: <b>0.15</b> і <b>0.25</b></td><td>дрібні папірці</td></tr>
+        <tr><td></td><td>Start Rotation</td><td>два числа: <b>0</b> і <b>360</b></td><td>кожен повернутий по-своєму</td></tr>
+        <tr><td></td><td>Start Color</td><td>стрілочка → <b>Random Color</b>; у градієнті чотири кольори: червоний <b>E54341</b>, жовтий <b>F7C22B</b>, зелений <b>45B84E</b>, синій <b>3D8BD9</b></td><td>кожен папірець бере випадковий колір з градієнта</td></tr>
+        <tr><td></td><td>Gravity Modifier</td><td><b>0.8</b></td><td>злітають і падають донизу екрана</td></tr>
+        <tr><td></td><td>Simulation Space</td><td><b>World</b></td><td>не їдуть разом із камерою</td></tr>
+        <tr><td></td><td>Stop Action</td><td><b>Destroy</b></td><td>догоріли — об'єкт зник</td></tr>
+        <tr><td>Emission</td><td>Rate over Time / Bursts</td><td><b>0</b> / «+»: Time 0, Count <b>60</b></td><td>усі разом — «хлоп!»</td></tr>
+        <tr><td>Shape</td><td>Shape</td><td><b>Circle</b>, Radius <b>0.2</b></td><td>на всі боки</td></tr>
+        <tr><td>Rotation over Lifetime</td><td>(галочка) Angular Velocity</td><td>стрілочка → два числа: <b>−360</b> і <b>360</b></td><td>папірці крутяться</td></tr>
+        <tr><td>Color over Lifetime</td><td>(галочка) Color</td><td>білий; угорі прозорість: 255 на початку і на 70 %, <b>0</b> у кінці</td><td>тануть наприкінці</td></tr>
+        <tr><td>Texture Sheet Animation</td><td>(галочка) Mode</td><td><b>Sprites</b>, Sprite — <code>UI/Square</code></td><td>квадратик-папірець; колір йому дає Start Color</td></tr>
+        <tr><td>Renderer</td><td>Material / Order in Layer</td><td><code>ParticlesUnlit</code> / <b>30</b></td><td>над усім</td></tr>
+      </table>
+      Перетягнути <code>Confetti</code> у <code>Assets/Prefabs</code>, з шаблону видалити.</li>
+    <li><b>Скарб.</b> У <code>LevelTemplate</code> новий об'єкт <code>Treasure</code>: Transform Scale <b>1.4</b>, <b>1.4</b>, 1 (великий скарб); Sprite Renderer — <code>Items/GemRed</code>, Order in Layer <b>5</b>; <b>Circle Collider 2D</b>: Is Trigger ✓, Radius <b>0.3</b>. Variables: <code>sound</code> (Audio Clip) = <code>Magic</code>, <code>confetti</code> (Game Object) = префаб <code>Confetti</code>.</li>
+    <li>Script Machine → New, граф <code>Treasure</code>, група «Скарб: герой мене знайшов». Найпростіше — скопіювати граф ключа <code>Key</code> (урок 9) і прибрати вузли іконки (Get Variable <code>icon</code>, Find, Set Enabled): <b>On Trigger Enter 2D</b> → <b>Compare Tag</b> (<code>Player</code>) → <b>If</b> → <b>Play One Shot</b> (Target — Collider з події, тобто герой; Clip — <code>sound</code>) → <b>Instantiate</b> (Original — <code>confetti</code>, Position — Get Position, Rotation — Get Rotation) → <b>Destroy</b> (This).</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player»</span><i>→</i><span>If</span><i>→</i><span>Play One Shot (sound)</span><i>→</i><span>Instantiate (confetti)</span><i>→</i><span>Destroy (This)</span></div>
+  <figure><img src="img/v2-l16-treasure.png" alt="Граф Treasure" loading="lazy"><figcaption>Граф ключа без іконки: звук, конфеті, скарб зник</figcaption></figure>
+  <ol start="15">
+    <li>Перетягнути <code>Treasure</code> у <code>Assets/Prefabs</code>, з шаблону видалити. Спробувати: поставити <code>Treasure</code> і <code>Checkpoint</code> у будь-який рівень, торкнутися — конфеті; прапорець синіє, а пастка після нього повертає вже до прапорця.</li>
+  </ol>
+
+  <h3>Заняття 3. Рівень 14: усе разом</h3>
+  <p>Схема велика, тому вона тут тричі: уся карта, щоб побачити шлях, і дві половинки — ліва (стовпці 1–18) і права (стовпці 19–36) — з великими клітинками, щоб зручно рахувати. Номери стовпців на половинках — ті самі, що на цілій карті.</p>
+  <figure><img src="img/v2-l16-scheme.png" alt="Схема рівня 14 цілком" loading="lazy"><figcaption>Рівень 14 цілком: зліва вгорі старт, праворуч шахта вниз, унизу шлях назад ліворуч — до скарбу й прапорця</figcaption></figure>
+  <figure><img src="img/v2-l16-scheme-a.png" alt="Схема рівня 14, ліва половина" loading="lazy"><figcaption>Ліва половина (стовпці 1–18). X = стовпець − 9.5, Y = 5.5 − рядок</figcaption></figure>
+  <figure><img src="img/v2-l16-scheme-b.png" alt="Схема рівня 14, права половина" loading="lazy"><figcaption>Права половина (стовпці 19–36), та сама формула: стовпець 23 — це X 13.5</figcaption></figure>
+  <ol start="16">
+    <li>Предмети за схемою (рядок, стовпець):
+      <ul>
+        <li><b>Угорі ліворуч:</b> житель <code>Villager</code> (4, 7) з текстом «Скарб захований унизу ліворуч, за синім замком. Синій ключ — унизу праворуч!»; ящик <code>Crate</code> у кутку (9, 2); червона кнопка <code>ButtonRed</code> (9, 10) біля самої стіни; червоні ворота <code>GateRed</code> у стіні (6, 11) і (7, 11); монетки, травичка.</li>
+        <li><b>Угорі посередині:</b> лазер <code>Laser</code> (2, 20), Rotation Z <b>180</b> — стріляє вниз; ящик (3, 15); камінь <code>Rock</code> (3, 21); кущ (9, 19); монетки.</li>
+        <li><b>Угорі праворуч:</b> прапорець-збереження <code>Checkpoint</code> (8, 23); бджола <code>Bee</code> (7, 31) — літає праворуч і назад упоперек шахти; монетки.</li>
+        <li><b>Унизу праворуч:</b> три бомби <code>Bomb</code> (12, 27), (14, 29), (19, 33); житель (13, 34) з текстом «Синій ключ замурували за стіною з тріщинами. Бомба — пробіл, і відбігай!»; тріснута стіна <code>CrackedWall</code> (17, 28); синій ключ <code>KeyBlue</code> (19, 28) у схованці, дві монетки поруч; три бочки <code>Barrel</code> у коридорі (16, 24), (16, 25), (16, 26); кущ (17, 34).</li>
+        <li><b>Коридор:</b> другий прапорець-збереження (16, 22); шипи <code>Spikes</code> (16, 19) і (16, 20).</li>
+        <li><b>Унизу ліворуч:</b> синій замок <code>LockBlue</code> (16, 9); скарб <code>Treasure</code> (16, 5); прапорець-вихід <code>Exit</code> (13, 3); монетки.</li>
+      </ul></li>
+    <li>Грати. Камера їде за героєм по всьому рівню й зупиняється біля країв.</li>
+  </ol>
+  <figure><img src="img/v2-l16-follow.png" alt="Камера їде за героєм" loading="lazy"><figcaption>Ящик у промені, герой іде під ним — камера вже не на «кімнаті», а там, де герой</figcaption></figure>
+  <figure><img src="img/v2-l16-confetti.png" alt="Конфеті над скарбом" loading="lazy"><figcaption>Скарб знайдено! Біля краю рівня камера стоїть, а герой підійшов до самої стіни</figcaption></figure>
+  <div class="note">Для батьків — як пройти: поговорити з жителем. Ящик у лівому нижньому куті (рядок 9, стовпець 2) штовханням не зрушити. Стати праворуч від нього, тиснути стрілку ліворуч і, не відпускаючи, натиснути E; тримаючи E, іти праворуч на 3–4 клітинки, відпустити E. Обійти ящик згори, стати ліворуч від нього й штовхнути праворуч аж до стіни — він на червоній кнопці, червоні ворота відчинилися. За воротами ящик (3, 15): стати ліворуч і штовхати праворуч, поки не впреться в камінь, — він у промені, промінь коротшає, під ящиком можна пройти. Синій прапорець (8, 23). Угору й праворуч до шахти (стовпці 31–35): бджола літає рядком 7 — дочекатися, коли вона відлетить праворуч, і швидко вниз стовпцем 31. Унизу підняти дві бомби (12, 27) і (14, 29), послухати жителя. Стати над тріснутою стіною (16, 28), пробіл, відбігти праворуч на три клітинки — стіни немає, униз по синій ключ (19, 28). Стати біля першої бочки (16, 27), пробіл, відбігти праворуч — бочки вибухають ланцюжком. Ліворуч коридором до другого синього прапорця (16, 22), дочекатися, коли шипи сховаються, і пробігти. Синій замок (16, 9) відчиняється, скарб (16, 5) — конфеті, прапорець-вихід (13, 3). Бомб на рівні три, а потрібно дві: третя запасна (або хитрий спосіб — одна бомба на (16, 27) дістає і першу бочку, і тріснуту стіну навскіс). Рівень 14 поки останній, тож прапорець веде на рівень 1.</div>
+  <div class="note">Для батьків: пастка (лазер, бджола, шипи) забирає серце й повертає героя до останнього прапорця-збереження, а до першого прапорця — на старт рівня. Відчинені ворота, підірвані стіни й піднятий ключ лишаються як були. Нуль сердець або R — рівень починається заново: прапорці знову сірі, усе на своїх місцях. Якщо дитина захоче свій великий рівень (урок 18), числа для камери рахуються так: maxX = (ширина в клітинках − 18), minY = −(висота − 10).</div>
+</section>
+
 <section id="next">
   <h2><span class="n">…</span>Далі в курсі</h2>
   <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
   <table>
     <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>16</td><td>великий рівень, камера їде за героєм</td><td>—</td><td>14: усе разом, скарб у кінці</td></tr>
     <tr><td>17</td><td>меню, вибір героя, екран перемоги</td><td>музика</td><td>—</td></tr>
     <tr><td>18</td><td>мій рівень — без схеми: як придумати, збудувати й дати пограти родині</td><td>—</td><td>рівень дитини</td></tr>
   </table>
