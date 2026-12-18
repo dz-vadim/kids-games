@@ -109,7 +109,9 @@
   <a href="#l14"><b>14</b>Лазер</a>
   <a href="#l15"><b>15</b>Бомби</a>
   <a href="#l16"><b>16</b>Великий рівень</a>
-  <a href="#next"><b>…</b>Далі в курсі</a>
+  <a href="#l17"><b>17</b>Меню й перемога</a>
+  <a href="#l18"><b>18</b>Мій рівень</a>
+  <a href="#next"><b>…</b>Що далі</a>
 </nav>
 
 <section id="how">
@@ -1501,15 +1503,209 @@ git merge main</code></pre></div>
   <div class="note">Для батьків: пастка (лазер, бджола, шипи) забирає серце й повертає героя до останнього прапорця-збереження, а до першого прапорця — на старт рівня. Відчинені ворота, підірвані стіни й піднятий ключ лишаються як були. Нуль сердець або R — рівень починається заново: прапорці знову сірі, усе на своїх місцях. Якщо дитина захоче свій великий рівень (урок 18), числа для камери рахуються так: maxX = (ширина в клітинках − 18), minY = −(висота − 10).</div>
 </section>
 
+<section id="l17">
+  <h2><span class="n">17</span>Меню, вибір героя й екран перемоги</h2>
+  <p class="goal">Ціль: гра стає справжньою грою. Вона починається з <b>меню</b>: назва, три герої на вибір (зелений, бежевий, рожевий) — за обраним їде жовта рамка — і кнопка <b>«ГРАТИ»</b>. Обраний герой ходить усіма рівнями зі своєю анімацією. Після останнього рівня — <b>екран перемоги</b>: «ПЕРЕМОГА!», скільки монет зібрано за всю гру, салют конфеті й кнопка <b>«ЩЕ РАЗ»</b> — назад у меню, нова гра з нуля монет. І всюди грає <b>музика</b>: своя в меню, своя в рівнях. Нового рівня в цьому уроці немає.</p>
+  <div class="tags"><span class="tag">≈ 3 заняття</span><span class="tag">Animator Override Controller</span><span class="tag">Application-змінна з героєм</span><span class="tag">On Button Click</span><span class="tag">Equal (не числа)</span><span class="tag">Legacy Button</span><span class="tag">Input System UI Input Module</span><span class="tag">Build Profiles: перша й остання сцена</span><span class="tag">музика: Audio Source + Loop</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Сцена <code>Menu</code>. У дитини вона вже є (поки що лише з камерою) і стоїть <b>першою</b> в File → Build Profiles → Scene List. Якщо в тебе вже є меню — порівняй із кроками заняття 2 і додай чого бракує. Якщо сцени ще немає — File → New Scene → <b>Basic 2D (URP)</b> → Save As <code>Assets/Scenes/Menu</code>, і в Scene List перетягнути її на самий верх.</li>
+      <li>Прапорець-вихід (урок 4) веде на <b>наступну сцену зі списку</b>: «номер цієї сцени + 1». Тоді нічого міняти не треба: поставиш сцену <code>Win</code> останньою — і прапорець останнього рівня сам поведе туди. Якщо твій прапорець бере назву сцени зі змінної (як граф <code>Finish</code> зі змінною <code>SceneName</code>) — на останньому рівні в цю змінну написати <code>Win</code>.</li>
+      <li>Монети — Application-змінна <code>coins</code> (урок 4), HUD пише «Монети: N».</li>
+      <li>Анімація ходьби (урок 6): у префаба <code>Player</code> є <b>Animator</b> з контролером <code>Player</code>, у ньому два кліпи — <code>PlayerIdle</code> (стоїть) і <code>PlayerWalk</code> (іде).</li>
+      <li>Музика вже лежить у проєкті: <code>Assets/Music</code> — <code>Menu</code>, <code>Music1</code>, <code>Music2</code>, <code>Music3</code>. Можна послухати внизу сторінки, у «Звуках».</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Герої: у кожного свої кліпи</h3>
+  <p>Як це працює: аніматор героя (урок 6) знає два стани — «стоїть» і «йде» — і для кожного свій кліп з картинками. Щоб герой став рожевим, не треба будувати новий аніматор: є <b>Animator Override Controller</b> — «той самий аніматор, але з іншими кліпами». Стрілки, умова <code>walking</code>, усе однакове, а кліпи підмінені на рожеві. Обраний у меню контролер лежатиме в Application-змінній <code>hero</code> — вона живе, поки гра запущена, тож переходить з меню в рівні.</p>
+  <div class="note">У розв'язку звичайний герой зелений, а вибрати можна ще бежевого й рожевого. Якщо твій герой бежевий (<code>Beige_Front</code>) — роби навпаки: кліпи для зеленого й рожевого. Хочеш четвертого (<code>Yellow</code>) — так само, як рожевий.</div>
+  <ol>
+    <li>У Project: <code>Assets/Animations</code> → правою кнопкою → Create → Folder → <code>Heroes</code>.</li>
+    <li>Двічі клацнути префаб <code>Player</code>. Виділити <code>Player</code>, вікно <b>Animation</b> → список кліпів (зліва вгорі) → <b>Create New Clip…</b> → папка <code>Heroes</code>, ім'я <code>PinkIdle</code>. Перетягнути на часову лінію один кадр — <code>Player/Pink_Front</code>.</li>
+    <li>Ще раз <b>Create New Clip…</b> → <code>PinkWalk</code>. Samples = <b>8</b> (меню ⋮ → Show Sample Rate, як в уроці 6). Три кадри: <code>Pink_Walk1</code>, <code>Pink_Walk2</code> і знову <code>Pink_Walk1</code>.</li>
+    <li>Так само <code>BeigeIdle</code> (<code>Beige_Front</code>) і <code>BeigeWalk</code> (<code>Beige_Walk1</code>, <code>Beige_Walk2</code>, <code>Beige_Walk1</code>).</li>
+    <li>Unity сама додала нові кліпи сірими прямокутниками в аніматор героя. Вони там не потрібні: Window → Animation → <b>Animator</b>, виділити <code>PinkIdle</code>, <code>PinkWalk</code>, <code>BeigeIdle</code>, <code>BeigeWalk</code> → <b>Delete</b>. Самі кліпи лишаються в папці <code>Heroes</code>. В аніматорі знову тільки два стани зі стрілками, як в уроці 6.</li>
+    <li>У папці <code>Heroes</code>: правою кнопкою → Create → Animation → <b>Animator Override Controller</b>, назвати <code>Pink</code>. В Inspector: <b>Controller</b> = <code>Player</code>. З'явиться таблиця «Original → Override»: навпроти <code>PlayerIdle</code> поставити <code>PinkIdle</code>, навпроти <code>PlayerWalk</code> — <code>PinkWalk</code>.</li>
+    <li>Так само <code>Beige</code> (з бежевими кліпами) і <code>Green</code> — у зеленого Controller = <code>Player</code>, а в таблиці нічого не міняти.
+      <table>
+        <tr><th>Override Controller</th><th>Controller</th><th>PlayerIdle →</th><th>PlayerWalk →</th></tr>
+        <tr><td><code>Green</code></td><td><code>Player</code></td><td>(не міняти)</td><td>(не міняти)</td></tr>
+        <tr><td><code>Beige</code></td><td><code>Player</code></td><td><code>BeigeIdle</code></td><td><code>BeigeWalk</code></td></tr>
+        <tr><td><code>Pink</code></td><td><code>Player</code></td><td><code>PinkIdle</code></td><td><code>PinkWalk</code></td></tr>
+      </table></li>
+  </ol>
+  <div class="note">Навіщо «порожній» <code>Green</code>, якщо можна взяти сам <code>Player</code>? Звичайний Animator Controller — річ редактора Unity. Якщо покласти його в змінну, гра в редакторі працює, а <b>зібрана</b> гра (Build) ламається. Override Controller — річ самої гри, з ним усе гаразд. Тому в змінних — тільки override-контролери, навіть для зеленого.</div>
+  <ol start="8">
+    <li>Відкрити будь-який граф → <b>Blackboard</b> → вкладка <b>App</b>: нова змінна <code>hero</code>, тип <b>Animator Override Controller</b> (у пошуку типу «Override»), значення — <code>Green</code>. Поруч уже живуть <code>coins</code>, <code>coinsAtStart</code>, <code>bombs</code>.</li>
+    <li>Граф <code>Player</code>, нова група «Герой: вигляд, обраний у меню» під усіма іншими:
+      <ul>
+        <li>Подія <b>On Start</b> (так, друга On Start у графі — можна: кожна запускає свій ланцюжок).</li>
+        <li>→ <b>Animator: Set Runtime Animator Controller</b> (у пошуку «Runtime Animator»). Target порожній — аніматор самого героя.</li>
+        <li>Значення — <b>Get Variable</b>, вид <b>Application</b>, <code>hero</code>, під вузлом ліворуч.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">On Start</span><i>→</i><span>Set Runtime Animator Controller = hero (App)</span></div>
+  <figure><img src="img/v2-l17-hero.png" alt="Група Герой: вигляд, обраний у меню" loading="lazy"><figcaption>На старті рівня герой бере собі аніматор, обраний у меню</figcaption></figure>
+  <ol start="10">
+    <li>Перевірити без меню: у Blackboard → App поставити <code>hero</code> = <code>Pink</code>, відкрити рівень 1, Play — герой рожевий і перебирає рожевими ногами. Повернути <code>Green</code>.</li>
+  </ol>
+
+  <h3>Заняття 2. Меню</h3>
+  <p>Як це працює: кнопка — це картинка з компонентом <b>Button</b>. Клацнули — у графі кнопки спрацьовує подія <b>On Button Click</b>. У кожної кнопки героя своя змінна <code>hero</code> (свій override-контролер), а граф у всіх трьох один: «запиши мій <code>hero</code> у загальний <code>hero</code> і пересунь рамку на мене». Кнопка «ГРАТИ» обнуляє монети й завантажує перший рівень.</p>
+  <ol start="11">
+    <li>Відкрити сцену <code>Menu</code>. Виділити <code>Main Camera</code>: Environment → Background Type <b>Solid Color</b>, колір <b>8CC56A</b> (трав'яний).</li>
+    <li>Правою кнопкою в Hierarchy → UI → Legacy → <b>Text</b>. Unity сама додасть <code>Canvas</code> і <code>EventSystem</code>. На <code>Canvas</code>: Canvas Scaler → UI Scale Mode <b>Scale With Screen Size</b>, Reference Resolution <b>1920 × 1080</b>, Match <b>0.5</b> (як у HUD — на будь-якому екрані однаково).</li>
+    <li>Текст назвати <code>Title</code>: Text «ПРИГОДА В ЛАБІРИНТІ», Font <code>Rubik</code>, Font Style <b>Bold</b>, Size <b>120</b>, Alignment посередині, Color <b>F7C22B</b>. Add Component → <b>Outline</b> (чорна обвідка, Effect Distance 3, −3). Rect Transform: якір — <b>угорі посередині</b>, Pos X 0, Pos Y <b>−110</b>, Width <b>1800</b>, Height <b>200</b>.</li>
+    <li>Ще текст <code>ChooseText</code>: «Обери героя:», Rubik Bold <b>64</b>, білий, з Outline, якір угорі посередині, Pos Y <b>−270</b>, Width 900, Height 120.</li>
+    <li>Правою кнопкою на <code>Canvas</code> → Create Empty → <code>Heroes</code> (посередині, Pos X 0, Pos Y <b>−30</b>, Width 1100, Height 380). У ньому: UI → <b>Image</b> → <code>Frame</code> — це рамка: Source Image <b>UISprite</b> (кружечок поруч із полем), Image Type <b>Sliced</b>, Color <b>F7C22B</b>, Pos X <b>−340</b>, Width <b>300</b>, Height <b>370</b>, зняти Raycast Target (рамка не заважає клацати).</li>
+    <li>Правою кнопкою на <code>Heroes</code> → UI → Legacy → <b>Button</b>, назвати <code>Green</code>, Pos X <b>−340</b>, Width <b>260</b>, Height <b>330</b>. Кнопка має бути <b>нижче</b> за <code>Frame</code> у списку Hierarchy — тоді вона малюється поверх рамки, і від рамки видно жовтий край.
+      <ul>
+        <li>Дитину кнопки <code>Text (Legacy)</code> назвати <code>Label</code>: «Зелений», Rubik Bold <b>40</b>, Color <b>353541</b>; якір — <b>унизу посередині</b>, Pos Y <b>25</b>, Width 250, Height 60.</li>
+        <li>Правою кнопкою на <code>Green</code> → UI → Image → <code>Face</code>: Source Image <code>Player/Green_Front</code>, <b>Preserve Aspect</b> ✓, Pos Y <b>35</b>, Width і Height <b>200</b>, зняти Raycast Target.</li>
+        <li>Add Component → <b>Variables</b>: <code>hero</code> — тип <b>Animator Override Controller</b> = <code>Green</code>; <code>frame</code> — тип <b>Game Object</b> = перетягнути <code>Frame</code> з Hierarchy.</li>
+      </ul></li>
+    <li>На <code>Green</code>: Add Component → <b>Script Machine</b> → New, граф <code>HeroButton</code>. Група «Кнопка героя: обирають мене»:
+      <ul>
+        <li>Подія <b>On Button Click</b> (у пошуку «Button Click»).</li>
+        <li>→ <b>Set Variable</b>, вид <b>Application</b>, <code>hero</code>; значення — Get Variable (Object) <code>hero</code> — мій герой.</li>
+        <li>→ <b>Transform: Set Position</b>: Target — Get Variable <code>frame</code>; значення — <b>Transform: Get Position</b> з порожнім Target (де стою я, кнопка). Рамка переїжджає на мене.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">On Button Click</span><i>→</i><span>Set hero (App) = мій hero</span><i>→</i><span>Set Position (frame) = моя позиція</span></div>
+  <ol start="18">
+    <li>Друга група в тому ж графі — «Меню відкрилось: рамка на обраному». Без неї після «ЩЕ РАЗ» рамка стояла б на зеленому, хоча обраний рожевий.
+      <ul>
+        <li><b>On Start</b> → <b>If</b>. Умова — вузол <b>Equal</b> з двома значеннями: Get Variable (Application) <code>hero</code> і Get Variable (Object) <code>hero</code>. У вузла Equal в Graph Inspector <b>зняти галочку Numeric</b> — порівнюємо не числа, а контролери.</li>
+        <li>If True → <b>Set Position</b>: Target — <code>frame</code>, значення — Get Position (порожній Target). Простіше скопіювати ці три вузли з першої групи.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">On Start</span><i>→</i><span>If (hero (App) = мій hero)</span><i>→</i><span>Set Position (frame) = моя позиція</span></div>
+  <figure><img src="img/v2-l17-herobutton.png" alt="Граф HeroButton" loading="lazy"><figcaption>Граф HeroButton: клацнули — запам'ятати героя й пересунути рамку; меню відкрилось — рамка на тому, хто вже обраний</figcaption></figure>
+  <ol start="19">
+    <li>Виділити <code>Green</code>, Ctrl+D двічі. Копії: <code>Beige</code> (Pos X <b>0</b>) і <code>Pink</code> (Pos X <b>340</b>). У кожної поміняти Face (<code>Beige_Front</code>, <code>Pink_Front</code>), Label («Бежевий», «Рожевий») і змінну <code>hero</code> (<code>Beige</code>, <code>Pink</code>). Граф той самий — його не чіпати.</li>
+    <li>Правою кнопкою на <code>Canvas</code> → UI → Legacy → Button → <code>Play</code>: посередині, Pos Y <b>−370</b>, Width <b>460</b>, Height <b>140</b>, Image Color <b>45B84E</b> (зелена). Її <code>Label</code>: «ГРАТИ», Rubik Bold <b>72</b>, білий, з Outline, розтягнути на всю кнопку.</li>
+    <li>На <code>Play</code>: Script Machine → New, граф <code>Play</code>, група «Кнопка «Грати»: монети 0, перший рівень»: <b>On Button Click</b> → <b>Set Variable</b> (Application) <code>coins</code> = вузол <b>Integer Literal</b> <b>0</b> → <b>Scene Manager: Load Scene</b> (варіант з <b>Scene Name</b>) = <code>Level1</code> — точно як зветься твій перший рівень (може бути <code>Level 1</code> з пробілом).</li>
+  </ol>
+  <div class="chain"><span class="ev">On Button Click</span><i>→</i><span>Set coins (App) = 0</span><i>→</i><span>Load Scene «Level1»</span></div>
+  <figure><img src="img/v2-l17-play.png" alt="Граф Play" loading="lazy"><figcaption>Нова гра — з нуля монет. Так закінчується старе «коло»: раніше після останнього рівня гра йшла на рівень 1 з усіма монетами</figcaption></figure>
+  <ol start="22">
+    <li>Виділити <code>EventSystem</code>. У компоненті Standalone Input Module Unity пише, що він для старої системи вводу, і показує кнопку <b>Replace with InputSystemUIInputModule</b> — натиснути. Без цього кнопки в грі не клацаються.</li>
+    <li>Create Empty → <code>Music</code>. Add Component → <b>Audio Source</b>: AudioClip <code>Music/Menu</code>, <b>Play On Awake</b> ✓, <b>Loop</b> ✓ (грає по колу), Volume <b>0.35</b> (тихіше за звуки гри).</li>
+    <li>Build Profiles → Scene List: <code>Menu</code> — найперша. Play із меню: клацнути рожевого — рамка переїхала; «ГРАТИ» — рівень 1, герой рожевий.</li>
+  </ol>
+  <figure><img src="img/v2-l17-menu.png" alt="Меню гри" loading="lazy"><figcaption>Меню: обрано рожевого — жовта рамка за ним</figcaption></figure>
+  <figure><img src="img/v2-l17-level.png" alt="Рожевий герой у рівні 1" loading="lazy"><figcaption>Рівень 1: рожевий герой іде праворуч, кадр із рожевої анімації ходьби</figcaption></figure>
+
+  <h3>Заняття 3. Екран перемоги і музика в рівнях</h3>
+  <ol start="25">
+    <li>File → New Scene → <b>Basic 2D (URP)</b> → Save As <code>Assets/Scenes/Win</code>. Камера: Solid Color <b>7EC8E3</b> (небо).</li>
+    <li>UI → Legacy → Text (знову Canvas Scaler 1920 × 1080, Match 0.5). Три речі посередині екрана:
+      <table>
+        <tr><th>Об'єкт</th><th>Що</th><th>Pos Y</th><th>Розмір</th><th>Вигляд</th></tr>
+        <tr><td><code>Title</code></td><td>Text «ПЕРЕМОГА!»</td><td>260</td><td>1600 × 240</td><td>Rubik Bold 160, колір F7C22B, Outline</td></tr>
+        <tr><td><code>CoinText</code></td><td>Text «Монет зібрано: 0»</td><td>40</td><td>1400 × 140</td><td>Rubik Bold 80, білий, Outline</td></tr>
+        <tr><td><code>CoinIcon</code></td><td>Image, спрайт <code>UI/Coin</code>, Preserve Aspect</td><td>−90</td><td>110 × 110</td><td>зняти Raycast Target</td></tr>
+        <tr><td><code>Again</code></td><td>Legacy Button, Label «ЩЕ РАЗ»</td><td>−300</td><td>460 × 140</td><td>колір 3D8BD9, Label Rubik Bold 72, білий, Outline</td></tr>
+      </table></li>
+    <li>На <code>Canvas</code>: Variables → <code>coinText</code>, тип <b>Text</b> = перетягнути <code>CoinText</code>. Script Machine → New, граф <code>Win</code>, група «Перемога: скільки монет зібрано». Найпростіше скопіювати з графа <code>HUD</code> групу «Монети на екрані» і поміняти дві речі: замість <b>On Update</b> — <b>On Start</b> (досить написати один раз), а в String Literal — «Монет зібрано: ».</li>
+  </ol>
+  <div class="chain"><span class="ev">On Start</span><i>→</i><span>Set Text (coinText) = Concat («Монет зібрано: », coins (App))</span></div>
+  <figure><img src="img/v2-l17-win.png" alt="Граф Win" loading="lazy"><figcaption>Граф Win: копія напису з HUD, тільки один раз на старті</figcaption></figure>
+  <ol start="28">
+    <li>На <code>Again</code>: Script Machine → New, граф <code>Again</code>, група «Кнопка «Ще раз»: назад у меню»: <b>On Button Click</b> → <b>Load Scene</b> (Scene Name) <code>Menu</code>.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Button Click</span><i>→</i><span>Load Scene «Menu»</span></div>
+  <figure><img src="img/v2-l17-again.png" alt="Граф Again" loading="lazy"><figcaption>Два вузли. Монети обнулить уже «ГРАТИ» в меню</figcaption></figure>
+  <ol start="29">
+    <li>Салют: перетягнути префаб <code>Confetti</code> (урок 16) у сцену, Position (0, 1, 0). Він вибухає один раз, коли екран з'являється. Фону-картинки на Canvas немає навмисно: Canvas малюється поверх усього, і картинка на весь екран сховала б конфеті.</li>
+    <li><code>EventSystem</code> → <b>Replace with InputSystemUIInputModule</b>, як у меню. Об'єкт <code>Music</code> з Audio Source (<code>Music/Menu</code>, Play On Awake, Loop, Volume 0.35) — можна просто скопіювати з меню (Ctrl+C у сцені <code>Menu</code>, Ctrl+V тут).</li>
+    <li>Build Profiles → Scene List: додати <code>Win</code> <b>у самий кінець</b>, після останнього рівня. Тепер список: <code>Menu</code>, рівні по порядку, <code>Win</code>. Прапорець останнього рівня веде на «наступну сцену» — а це <code>Win</code>.</li>
+    <li>Музика в рівнях. Двічі клацнути префаб <code>Main Camera</code>: Add Component → <b>Audio Source</b>, AudioClip <code>Music/Music1</code>, Play On Awake ✓, Loop ✓, Volume <b>0.3</b>. Камера-префаб стоїть у всіх рівнях, тож музика тепер грає всюди. (Якщо в якомусь рівні камера не префаб — додати Audio Source і там.) Хочеш різну музику — на камері рівня поміняти кліп на <code>Music2</code> чи <code>Music3</code>: це зміна лише в цьому рівні.</li>
+    <li>Пройти гру від меню до кінця. Щоб не проходити всі рівні: тимчасово в Scene List зняти галочки з середніх рівнів (тоді прапорець рівня 1 веде одразу до наступного з галочкою) — і не забути повернути.</li>
+  </ol>
+  <figure><img src="img/v2-l17-winshot.png" alt="Екран перемоги" loading="lazy"><figcaption>Перемога: монети за всю гру, салют і «ЩЕ РАЗ»</figcaption></figure>
+  <div class="note">Для батьків — як перевірити: Play зі сцени <code>Menu</code>. Грає музика меню. Клацнути рожевого — жовта рамка переїжджає на нього. «ГРАТИ» — рівень 1, монет 0, грає інша музика, рожевий герой іде рожевими ногами; R — він так само рожевий. Прапорець останнього рівня — «ПЕРЕМОГА!», «Монет зібрано: …», конфеті. «ЩЕ РАЗ» — меню, рамка досі на рожевому. «ГРАТИ» — знову монет 0. Якщо кнопки не клацаються — у сцені немає <code>EventSystem</code> або на ньому старий модуль (крок 22).</div>
+  <div class="note">Для батьків: Scene-змінні зникають, щойно завантажується інша сцена, а Application-змінні (<code>hero</code>, <code>coins</code>) живуть, поки гра запущена, — тому вибір героя «долітає» з меню в рівні. А якщо грати з будь-якого рівня одразу (Play без меню), <code>hero</code> бере значення з Blackboard — зеленого.</div>
+</section>
+
+<section id="l18">
+  <h2><span class="n">18</span>Мій рівень — без схеми</h2>
+  <p class="goal">Ціль: дитина вперше сама <b>придумує</b> рівень — не за чужою схемою, а за своєю. Спершу на папері (як справжні дизайнери рівнів), потім у Unity з готових префабів, а наприкінці — <b>сімейний тест</b>: родина грає, автор мовчки дивиться й записує, де всі застрягли, і лагодить. Нових графів у цьому уроці немає: усе потрібне дитина вже вміє.</p>
+  <div class="tags"><span class="tag">≈ 3 заняття</span><span class="tag">дизайн рівня на папері</span><span class="tag">4 кроки: показати, розвинути, поворот, іспит</span><span class="tag">копія LevelTemplate</span><span class="tag">Build Profiles: перед Win</span><span class="tag">сімейний тест</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком: є сцена <code>LevelTemplate</code> (урок 4) — порожній рівень з героєм, камерою, HUD і прапорцем; префаби всіх предметів, які дитина вже зробила, лежать в <code>Assets/Prefabs</code> і <code>Assets/Decor</code>; список сцен — <code>Menu</code>, рівні, <code>Win</code> (урок 17). Якщо якогось уроку немає — його предмети просто не беремо: рівень можна зробити навіть із самих ящиків, кнопок і воріт.</div>
+
+  <h3>Заняття 1. Придумати на папері</h3>
+  <p>Роздрукувати порожню сітку (можна кілька аркушів) і шпаргалку. Малювати олівцем — легко стерти. Кожна клітинка — одна клітинка рівня, у неї пишемо одну літеру зі шпаргалки (або малюємо значок).</p>
+  <figure><img src="img/v2-l18-grid.png" alt="Порожня сітка 18 на 10" loading="lazy"><figcaption>Порожня кімната 18 × 10 з номерами — роздрукувати (правою кнопкою → зберегти картинку). Під сіткою формула: X = стовпець − 9.5, Y = 5.5 − рядок</figcaption></figure>
+  <figure><img src="img/v2-l18-cheat.png" alt="Шпаргалка: літери й префаби" loading="lazy"><figcaption>Шпаргалка: усі літери зі схем курсу, що це і який префаб ставити. Тут же номер уроку, де ця річ з'явилася</figcaption></figure>
+  <ol>
+    <li><b>Одна нова ідея.</b> Спершу вирішити, <b>про що</b> рівень, одним реченням: «ящик треба витягти руками з кутка під лазер», «бджола охороняє ключ», «важелі треба перемикати в правильному порядку». Решта предметів — знайомі, вони лише допомагають цій ідеї. Рівень, у якому все одразу, — каша; рівень з однією ідеєю запам'ятовується.</li>
+    <li><b>Чотири кроки</b> (так будують рівні в Nintendo, наприклад у Mario). Пройти поглядом уже зроблені рівні курсу — вони всі так побудовані:
+      <table>
+        <tr><th>Крок</th><th>Що робимо</th><th>Приклад: «бджола охороняє ключ»</th></tr>
+        <tr><td>1. Показати</td><td>Нова річ у <b>безпечному</b> місці, де можна роздивитися й спробувати. Помилка тут нічого не коштує.</td><td>Біля старту бджола літає за кущами: її видно, але до героя вона не дістає.</td></tr>
+        <tr><td>2. Розвинути</td><td>Те саме, але треба <b>скористатися</b>: пройти повз, щось дістати.</td><td>Коридор, де бджола літає впоперек: почекати й пробігти.</td></tr>
+        <tr><td>3. Поворот</td><td>Несподіванка: нова річ разом зі знайомою.</td><td>Ключ лежить на лінії польоту бджоли, а поруч ящик — поставити його бджолі на дорогу (вона повертає) і забрати ключ.</td></tr>
+        <tr><td>4. Іспит</td><td>Коротке «покажи, що вмієш» — і прапорець.</td><td>Дві бджоли підряд перед замком і прапорцем.</td></tr>
+      </table></li>
+    <li><b>Рамка й шлях.</b> По краю — стіна (<code>#</code>). Старт <b>P</b> і прапорець <b>F</b>. Провести пальцем шлях від P до F: він є? Чи не можна дійти до F, оминувши всю ідею (тоді вона ні до чого — закрити обхід стіною)?</li>
+    <li><b>Чесний час.</b> Бджола, шипи, лазер — гравець має встигати <b>з запасом</b>: бджола летить 2 секунди в один бік, шипи ховаються на 1.5 секунди — цього вистачає на 2–3 клітинки, не більше. Не змушувати стати «точно в цю клітинку» чи пробігти в останню мить.</li>
+    <li><b>R лагодить усе.</b> Ящик застряг, бомби скінчилися, ключ не там — R, і рівень як новий. Але гравець має розуміти, що зіпсував: бомб класти на одну більше, ніж треба; ящик, який можна заштовхати в кут, хай буде таким, що його можна витягти руками (урок 5).</li>
+    <li><b>Розмір.</b> Почати з <b>однієї кімнати</b> 18 × 10. Якщо ідеї тісно — кілька кімнат поруч (урок 8: кожна кімната — свій аркуш, прохід — однаковий рядок на сусідніх аркушах) або великий рівень, по якому їде камера (урок 16). Монетки — уздовж шляху і в куточках «для допитливих», житель (урок 13) — підказка, якщо ідея хитра.</li>
+  </ol>
+  <div class="note">Для батьків: не виправляти дизайн одразу. Спитати: «Що тут гравець має зрозуміти? Де він це вперше побачить?» Якщо дитина хоче все одразу — нехай зробить два рівні: «легкий» і «складний».</div>
+
+  <h3>Заняття 2. Збудувати в Unity</h3>
+  <ol start="7">
+    <li>У Project: <code>Assets/Scenes/LevelTemplate</code> → Ctrl+D → назвати наступним номером (<code>Level15</code>) або своєю назвою. Двічі клацнути — відкрити.</li>
+    <li>Tile Palette (урок 2): шар <code>Floor</code> — пензлем трава <code>Grass</code> на весь прямокутник кімнати; шар <code>Walls</code> — цегла <code>Bricks</code> за папером. Лівий верхній кут кімнати — X −9, Y 5. Там, де на папері ворота, замок, шипи, тріснута стіна, — лише трава: ці речі — префаби.</li>
+    <li>Героя <code>Player</code> — на клітинку <b>P</b>, прапорець <code>Exit</code> — на <b>F</b>. Координати центру клітинки: X = стовпець − 9.5, Y = 5.5 − рядок (рядок 3, стовпець 2 → X −7.5, Y 2.5).</li>
+    <li>Предмети — перетягнути префаби з <code>Assets/Prefabs</code> і <code>Assets/Decor</code> за шпаргалкою й поставити в центри клітинок. Щоб у Hierarchy був порядок, складати однакові в порожні «папки»: <code>Coins</code>, <code>Crates</code>, <code>Traps</code>… Не забути налаштувати те, що в кожного своє:
+      <ul>
+        <li>колір кнопки / воріт / важеля / ключа / замка — беремо префаб потрібного кольору (<code>ButtonRed</code> і <code>GateRed</code> — пара);</li>
+        <li>лазер — Rotation Z: <b>−90</b> праворуч, <b>90</b> ліворуч, <b>0</b> угору, <b>180</b> униз;</li>
+        <li>бджола — <code>Bee</code> літає вправо, <code>BeeDown</code> — униз (на 4 клітинки й назад), ставити на першу клітинку шляху;</li>
+        <li>житель — у Variables свій <code>hint</code>: текст підказки;</li>
+        <li>кілька кімнат — префаб <code>Room</code> у центр кожної (урок 8); великий рівень — граф <code>CameraFollow</code> на камері з межами: maxX = ширина − 18, minY = −(висота − 10) (урок 16).</li>
+      </ul></li>
+    <li>File → Build Profiles → Scene List: додати новий рівень і перетягнути <b>перед</b> <code>Win</code> (після останнього рівня). Так прапорець попереднього рівня поведе на новий, а прапорець нового — на перемогу.</li>
+    <li>Play прямо з цього рівня. Пройти самому до прапорця. Console — без червоних помилок. Пройти ще раз «неправильно»: заштовхати ящик у кут, витратити бомби — R має все повернути.</li>
+  </ol>
+  <div class="note">Якщо стіни «не тримають» героя — вони намальовані не на шарі <code>Walls</code>. Якщо прапорець не веде далі — рівень не в Scene List або стоїть після <code>Win</code>.</div>
+
+  <h3>Заняття 3. Сімейний тест</h3>
+  <p>Справжні ігри перевіряють на людях, які бачать рівень уперше. Головне правило для автора: <b>мовчати</b>. Не підказувати, не пояснювати, не брати мишку — лише дивитися й записувати. Кожна підказка, яку хочеться сказати вголос, — це місце, яке треба полагодити в рівні.</p>
+  <ol start="13">
+    <li>Почати з меню (урок 17): гравець обирає героя і грає від рівня перед новим або одразу з нового (тимчасово зняти галочки з інших рівнів у Scene List).</li>
+    <li>Автор тримає аркуш і ставить позначки:
+      <table>
+        <tr><th>Питання</th><th>Як дивитися</th></tr>
+        <tr><td>Чи зрозуміло, що робити на початку?</td><td>Гравець почав рухатися до мети за 10 секунд — добре. Ходить колами — крок «показати» слабкий.</td></tr>
+        <tr><td>Чи побачив нову річ у безпечному місці?</td><td>Перший удар — уже на кроці 1–2? Тоді небезпека прийшла раніше, ніж пояснення.</td></tr>
+        <tr><td>Де застряг і скільки разів натиснув R?</td><td>Поставити хрестик на сітці там, де зупинився довше ніж на хвилину.</td></tr>
+        <tr><td>Чи можна пройти, оминувши ідею?</td><td>Якщо пройшов «не так, як задумано», але весело — можна лишити. Якщо зовсім повз — закрити обхід.</td></tr>
+        <tr><td>Чи встигав за пастками?</td><td>Багато ударів в одному місці — додати секунду або клітинку.</td></tr>
+        <tr><td>Чи було весело? Що найкраще?</td><td>Спитати наприкінці, одним словом. І час проходження.</td></tr>
+      </table></li>
+    <li>Полагодити <b>одну</b> річ, що заважала найбільше, і дати пограти ще комусь. Зазвичай досить двох-трьох кіл.</li>
+    <li>Помінятися: батьки будують рівень за тими самими правилами (папір, 4 кроки), дитина тестує. Або турнір: хто пройде рівень з більшою кількістю монет.</li>
+  </ol>
+  <div class="note">Для батьків — як перевірити: новий рівень стоїть у Scene List між останнім рівнем і <code>Win</code>; з меню через «ГРАТИ» до нього можна дійти, а його прапорець веде на «ПЕРЕМОГА!»; у Console немає помилок; R після будь-якої помилки повертає рівень до початку; хтось, хто бачить рівень уперше, проходить його без підказок автора.</div>
+</section>
+
 <section id="next">
-  <h2><span class="n">…</span>Далі в курсі</h2>
-  <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
-  <table>
-    <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>17</td><td>меню, вибір героя, екран перемоги</td><td>музика</td><td>—</td></tr>
-    <tr><td>18</td><td>мій рівень — без схеми: як придумати, збудувати й дати пограти родині</td><td>—</td><td>рівень дитини</td></tr>
-  </table>
-  <div class="note">Клавіші: <b>E</b> — руки (затиснути — тримати ящик, коротко натиснути — важіль, житель), <b>Space</b> — бомба, <b>R</b> — почати рівень заново.</div>
+  <h2><span class="n">…</span>Що далі</h2>
+  <p class="goal">Курс пройдено: у дитини справжня гра — меню з вибором героя, рівні з руками, кнопками, пастками, кімнатами, ключами, серцями, важелями, бджолами, жителями, лазерами, бомбами, великий рівень із камерою, екран перемоги й музика. І головне — свій рівень, придуманий від початку до кінця.</p>
+  <ul>
+    <li><b>Ще рівні.</b> Найкраще продовження — кожного тижня один новий рівень за правилами уроку 18 (папір, одна ідея, 4 кроки, сімейний тест). Можна по черзі: рівень дитини, рівень батьків.</li>
+    <li><b>Змішати старе по-новому.</b> Лазер, який вимикає важіль; бджола в кімнаті з шипами; ящик на кнопці, що зачиняє ворота-навпаки. Нових графів не треба — тільки нова ідея.</li>
+    <li><b>Свій предмет.</b> Узяти граф, який уже є, і зробити з нього щось своє: «телепорт» (дві плитки: торкнувся однієї — Set Position на іншу), «чарівне джерело» (повертає серце). Спершу описати словами: «коли … — то …», потім знайти схожий граф у курсі.</li>
+    <li><b>Поділитися.</b> File → Build Profiles → Build — гра запускається без Unity. Можна віддати друзям або бабусі з дідусем разом із роздрукованою схемою «найважчого рівня».</li>
+  </ul>
+  <div class="note">Клавіші: <b>E</b> — руки (затиснути — тримати ящик, коротко натиснути — важіль, житель), <b>Space</b> — бомба, <b>R</b> — почати рівень заново. <a href="v1/">Перша версія курсу</a> (один великий лабіринт, 15 уроків) — ще одна гра з тих самих матеріалів.</div>
 </section>
 
 </main>
