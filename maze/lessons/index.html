@@ -106,6 +106,7 @@
   <a href="#l11"><b>11</b>Важелі</a>
   <a href="#l12"><b>12</b>Бджола</a>
   <a href="#l13"><b>13</b>Житель з підказкою</a>
+  <a href="#l14"><b>14</b>Лазер</a>
   <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
@@ -1138,12 +1139,113 @@ git merge main</code></pre></div>
   <div class="note">Для батьків: чому підказка в іншій кімнаті. Без неї в кімнаті 3 лишається тільки пробувати ящики один за одним — нудно й нечесно. Підказка робить пошук розумним: треба запам'ятати слова з кімнати 1 і пригадати їх через дві кімнати. Коли дитина будуватиме свій рівень (урок 18), можна так само сховати щось і поставити жителя, який натякає.</div>
 </section>
 
+<section id="l14">
+  <h2><span class="n">14</span>Лазер</h2>
+  <p class="goal">Ціль: у лабіринті з'являється <b>лазер</b>: стрілялка біля стіни гуде й пускає через кімнату червоний промінь. Промінь — пастка: зачепив — мінус серце і назад до входу. Але промінь летить лише до першої перешкоди: поставиш у нього ящик — промінь закінчиться на ящику, а за ним можна пройти. Граф щокроку «стріляє» невидимим променем-перевіркою (Raycast) і робить червоний промінь рівно такої довжини. Наприкінці дитина будує рівень 12 з двох кімнат: у першій ящик треба заштовхати в промінь, у другій — винести руками.</p>
+  <div class="tags"><span class="tag">≈ 2 заняття</span><span class="tag">Physics 2D Raycast</span><span class="tag">Flow-змінна</span><span class="tag">On Fixed Update</span><span class="tag">Sprite Renderer: Sliced, Size</span><span class="tag">Auto Tiling</span><span class="tag">Particle System (весь час)</span><span class="tag">3D-звук</span><span class="tag">Rotation Z</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Урок 7: є тег <code>Trap</code>, а в графі <code>Player</code> — група «Пастка: назад на старт» (On Trigger Enter 2D → Compare Tag «Trap» → If → Set Position = <code>start</code> → …). Промінь лазера — така сама пастка, графа пастки він не потребує. Якщо групи немає — зробити її за кроками уроку 7.</li>
+      <li>Урок 10: серця. Без них промінь теж працює — просто повертає на старт, як пилка.</li>
+      <li>Урок 5: руки героя (затиснути E біля ящика — тримати). Урок 8: кімнати (<code>Room</code>). Рівень 12 потребує обох.</li>
+      <li>Урок 9: іскри <code>Sparkles</code> — система частинок. Іскри лазера зроблені так само, тільки сиплються весь час.</li>
+      <li>Після <code>git merge main</code> у <code>Sounds</code> є <code>Hum</code> (гудіння). Спрайти лазера вже давно є: <code>Traps/LaserShooter</code> (сіра стрілялка) і <code>Traps/Laser</code> (промінь). Малювати нічого не треба.</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Стрілялка і промінь</h3>
+  <p>Як це працює: стрілялка дивиться туди, куди показує її «верх» (зелена стрілка Y у вікні Scene). Щокроку фізики граф питає Unity: «якщо пустити від мене невидимий промінь угору на 20 клітинок — у що він уткнеться і як далеко?» Це і є <b>Raycast</b> («кинути промінь»). Відповідь — відстань і точка удару. Червоний промінь граф робить рівно такої довжини, а іскри ставить у точку удару. Ящик у промені — промінь коротшає до ящика; ящик забрали — знову до стіни.</p>
+  <ol>
+    <li><b>Налаштування фізики.</b> Edit → Project Settings → <b>Physics 2D</b> → General Settings: зняти <b>Queries Hit Triggers</b> і зняти <b>Queries Start In Colliders</b>.
+      <ul>
+        <li>Queries Hit Triggers ✗ — невидимий промінь не помічає тригерів: монеток, кнопок, кімнат (<code>Room</code> — великий тригер на всю кімнату!), рук героя і самого червоного променя. Він зупиняється тільки на твердому: стіні, ящику, воротах, герої.</li>
+        <li>Queries Start In Colliders ✗ — промінь не помічає тієї штуки, з якої вилітає, тобто самої стрілялки.</li>
+      </ul>
+      Це налаштування всього проєкту, у сценах його не видно. Раніше ми ніде не кидали променів, тож старі рівні воно не зачіпає.</li>
+    <li><b>Картинка променя.</b> У <code>Assets/Sprites/Traps</code> виділити <code>Laser</code>. В Inspector: <b>Mesh Type</b> = <b>Full Rect</b>, <b>Pivot</b> = <b>Bottom</b> (промінь росте від низу — від стрілялки). Apply. Далі <b>Open Sprite Editor</b>: праворуч унизу в полі Border поставити <b>T 8</b> і <b>B 8</b> (L і R — 0) → Apply угорі. Зелені лінії відрізали круглі кінчики: коли промінь розтягуватиметься, кінчики лишаться круглими, а розтягнеться тільки середина.</li>
+    <li><b>Картинка стрілялки.</b> Виділити <code>Traps/LaserShooter</code>, <b>Pixels Per Unit</b> = <b>45</b>, Apply. Тепер вона майже на всю клітинку (36 точок ÷ 45 = 0.8).</li>
+    <li>Відкрити <code>LevelTemplate</code>. Новий порожній об'єкт <code>Laser</code>. Add Component → <b>Sprite Renderer</b>: спрайт <code>Traps/LaserShooter</code>, Order in Layer <b>10</b> (як ящики й герой). Add Component → <b>Box Collider 2D</b>: Size X <b>0.8</b>, Y <b>0.8</b> — стрілялка тверда, крізь неї не пройти і ящик не проштовхнути.</li>
+    <li>Гудіння. Add Component → <b>Audio Source</b>: AudioClip = <code>Hum</code>, <b>Play On Awake</b> ✓, <b>Loop</b> ✓ (гуде без кінця), Volume <b>0.4</b>, <b>Spatial Blend</b> — повзунок до кінця вправо, <b>1</b> (3D). Розгорнути <b>3D Sound Settings</b>: Volume Rolloff = <b>Linear Rolloff</b>, Min Distance <b>10.5</b>, Max Distance <b>15</b>. Звук «живе» у світі: камера (вона — наші вуха) у кімнаті з лазером чує його, а з сусідньої кімнати — ледь-ледь або зовсім ні.</li>
+    <li><b>Промінь.</b> Правою кнопкою на <code>Laser</code> → Create Empty, назвати <code>Beam</code>. Position 0, 0, 0. <b>Tag</b> = <code>Trap</code> — ось і вся пастка.
+      <ul>
+        <li>Add Component → <b>Sprite Renderer</b>: спрайт <code>Traps/Laser</code>, Order in Layer <b>6</b> (під ящиками й героєм, над монетками).</li>
+        <li>Add Component → <b>Box Collider 2D</b>, поки картинка ще звичайна: <b>Is Trigger</b> ✓. Unity сама дасть Size X <b>0.3125</b>, Y <b>2</b>, Offset X 0, Y <b>1</b> — точно по картинці. Якщо числа інші, вписати ці.</li>
+        <li>Тепер у Sprite Renderer: <b>Draw Mode</b> = <b>Sliced</b>, з'являється поле <b>Size</b>: Width <b>0.3125</b>, Height <b>1</b>. А в Box Collider 2D поставити <b>Auto Tiling</b> ✓ — тепер колайдер сам тягнеться слідом за намальованим променем. Змінимо в графі Size — зміниться і пастка.</li>
+      </ul></li>
+    <li><b>Іскри.</b> Правою кнопкою на <code>Laser</code> → Effects → <b>Particle System</b>, назвати <code>Sparks</code>. Transform: Position X 0, Y <b>1</b>, Z 0, <b>Rotation X 0</b> (як в уроці 9). У Particle System:
+      <table>
+        <tr><th>Блок</th><th>Поле</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td>головний (Sparks)</td><td>Duration</td><td><b>1</b></td><td></td></tr>
+        <tr><td></td><td>Looping</td><td>✓ (лишити)</td><td>іскрить без кінця, поки світить промінь</td></tr>
+        <tr><td></td><td>Start Lifetime</td><td><b>0.25</b></td><td>іскра — коротка мить</td></tr>
+        <tr><td></td><td>Start Speed</td><td>стрілочка праворуч → <b>Random Between Two Constants</b>: <b>1.5</b> і <b>3</b></td><td>різні іскри летять по-різному</td></tr>
+        <tr><td></td><td>Start Size</td><td>так само два числа: <b>0.15</b> і <b>0.3</b></td><td>маленькі</td></tr>
+        <tr><td></td><td>Start Color</td><td>світло-жовтий (FFF299)</td><td>гарячі іскри</td></tr>
+        <tr><td></td><td>Simulation Space</td><td><b>World</b></td><td>іскра, що вилетіла, летить сама, навіть коли точка удару перескочила</td></tr>
+        <tr><td>Emission</td><td>Rate over Time</td><td><b>30</b></td><td>30 іскор щосекунди</td></tr>
+        <tr><td>Shape</td><td>Shape</td><td><b>Circle</b>, Radius <b>0.05</b></td><td>розлітаються на всі боки з однієї точки</td></tr>
+        <tr><td>Size over Lifetime</td><td>(галочка) Size</td><td>крива, що спадає від 1 до 0</td><td>гаснуть</td></tr>
+        <tr><td>Texture Sheet Animation</td><td>(галочка) Mode</td><td><b>Sprites</b>, Sprite — <code>Items/Star</code></td><td>зірочки Kenney</td></tr>
+        <tr><td>Renderer</td><td>Material / Order in Layer</td><td><code>ParticlesUnlit</code> / <b>12</b></td><td>над ящиком, у який б'є промінь</td></tr>
+      </table></li>
+    <li>На <code>Laser</code>: Add Component → <b>Variables</b>:
+      <table>
+        <tr><th>Назва</th><th>Тип</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td><code>beam</code></td><td>Game Object</td><td>перетягнути <code>Beam</code> з Hierarchy</td><td>що розтягувати</td></tr>
+        <tr><td><code>sparks</code></td><td>Game Object</td><td>перетягнути <code>Sparks</code></td><td>що ставити в точку удару</td></tr>
+      </table></li>
+  </ol>
+
+  <p>Тепер граф. Він робить одне: щокроку фізики кидає невидимий промінь і підлаштовує під нього червоний.</p>
+  <ol start="9">
+    <li>На <code>Laser</code>: Add Component → <b>Script Machine</b> → New, граф <code>Laser</code>. Група «Лазер: промінь до першої перешкоди». Подія — <b>On Fixed Update</b> (щокроку фізики, як у бджоли).</li>
+    <li><b>Кинути промінь.</b> Вузол <b>Physics 2D: Raycast</b> — варіант з трьома полями <b>Origin</b>, <b>Direction</b>, <b>Distance</b> (у пошуку «Raycast», вибрати Physics 2D → Raycast (Origin, Direction, Distance)). Origin — вузол Transform → <b>Get Position</b> (звідки: з мене). Direction — Transform → <b>Get Up</b> (куди: туди, куди дивиться мій «верх»). Distance — вписати <b>20</b> (довше за кімнату). Обидва вузли поставити під Raycast, ліворуч. Те, що виходить з Raycast, — <b>Raycast Hit 2D</b>, «звіт про удар»: де і на якій відстані.</li>
+    <li><b>Запам'ятати звіт.</b> На рядку після Raycast — <b>Set Variable</b>, у ньому вибрати вид <b>Flow</b>, назва <code>hit</code>, значення — дріт від виходу Raycast. Flow-змінна живе лише один цей крок і нікуди не записується заздалегідь (у Variables її додавати не треба). Навіщо: звіт потрібен двом вузлам далеко праворуч, і замість двох довгих дротів, що перетинали б усе, ставимо поруч із кожним вузлом свій <b>Get Variable</b> (Flow, <code>hit</code>).</li>
+    <li><b>Довжина променя.</b> Get Variable (Flow, <code>hit</code>) → Raycast Hit 2D → <b>Get Distance</b> (відстань до удару) → <b>Create Vector 2</b> (пошук «Vector 2», Create Vector 2 (X, Y)): X — вписати <b>0.3125</b> (ширина променя не змінюється), Y — дріт від Get Distance. На рядку: Sprite Renderer → <b>Set Size</b>: Target — змінна <code>beam</code> (над Create Vector 2), Size — дріт від Create Vector 2.</li>
+    <li><b>Іскри в точку удару.</b> Ще один Get Variable (Flow, <code>hit</code>) → Raycast Hit 2D → <b>Get Point</b>. На рядку після Set Size — Transform → <b>Set Position</b>: Target — змінна <code>sparks</code>, Position — дріт від Get Point.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Fixed Update</span><i>→</i><span>Raycast (моя позиція, мій верх, 20)</span><i>→</i><span>Set hit (Flow)</span><i>→</i><span>Set Size (beam) = (0.3125, відстань)</span><i>→</i><span>Set Position (sparks) = точка удару</span></div>
+  <figure><img src="img/v2-l14-graph.png" alt="Група Лазер: промінь до першої перешкоди" loading="lazy"><figcaption>Один рядок з п'яти вузлів. Під Set Size — змінні beam і hit → Get Distance → Create Vector 2; під Set Position — sparks і hit → Get Point</figcaption></figure>
+  <div class="note">Чому тут два «промені». Невидимий (Raycast) — це питання до фізики, його ніхто не бачить і він нікого не б'є. Червоний (<code>Beam</code>) — картинка з тригером-пасткою, він сам нічого не знає про стіни й ящики. Граф щокроку переносить відповідь невидимого в довжину червоного. Невидимий промінь зупиняється й на герої — тоді червоний промінь закінчується саме на ньому і, звісно, його чіпає.</div>
+  <ol start="14">
+    <li>Перетягнути <code>Laser</code> у <code>Assets/Prefabs</code>, а з шаблону видалити.</li>
+    <li>Куди стріляє — вирішує <b>Rotation Z</b> лазера в рівні:
+      <table>
+        <tr><th>Стріляє</th><th>Rotation Z</th><th>На схемі</th></tr>
+        <tr><td>угору</td><td>0</td><td>лазер угору</td></tr>
+        <tr><td>праворуч</td><td>−90</td><td>лазер праворуч</td></tr>
+        <tr><td>униз</td><td>180</td><td>лазер униз</td></tr>
+        <tr><td>ліворуч</td><td>90</td><td>лазер ліворуч</td></tr>
+      </table>
+      Стрілялку ставимо на клітинку підлоги поруч зі стіною, «спиною» до стіни.</li>
+    <li>Пограти: поставити лазер у будь-який рівень. Промінь іскрить на стіні навпроти й гуде. Підштовхнути ящик у промінь — промінь коротшає до ящика, іскри на ящику. Зачепити промінь героєм — мінус серце, назад до входу.</li>
+  </ol>
+
+  <h3>Заняття 2. Рівень 12</h3>
+  <ol start="17">
+    <li>Новий рівень: копія <code>LevelTemplate</code> (Ctrl+D), назвати <code>Level12</code> (або як заведено в дитини). Build Profiles → Scene List: додати його після рівня 11.</li>
+    <li>Дві кімнати в ряд: кімната 1 від X −9 до X 9, кімната 2 — від 9 до 27. Намалювати обидві за схемою (у кімнаті 2 є «поличка» зі стіни в рядку 3 і одна стіна в рядку 9 ліворуч від ящика). Прохід між кімнатами — у рядках 7 і 8. Два префаби <code>Room</code>: X <b>0</b> і <b>18</b>, Y 0.</li>
+    <li>Предмети. Кімната 1: героя на <b>P</b>; лазер (рядок 2, стовпець 10) з Rotation Z <b>180</b> — стріляє вниз; ящик <code>Crate</code> (рядок 3, стовпець 8); камінь <code>Rock</code> (рядок 3, стовпець 11) — він зупинить ящик рівно в промені; монетки, кущ, травичка. Кімната 2: лазер (рядок 4, стовпець 2) з Rotation Z <b>−90</b> — стріляє праворуч через усю кімнату; ящик (рядок 9, стовпець 8); прапорець <code>Exit</code> (рядок 2, стовпець 17); монетки, травичка.</li>
+  </ol>
+  <figure><img src="img/v2-l14-scheme.png" alt="Схема рівня 12" loading="lazy"><figcaption>Схема рівня 12. Кімната 1: X = стовпець − 9.5; кімната 2: X = стовпець + 8.5; в обох Y = 5.5 − рядок. Червона лінія — куди б'є промінь, поки на дорозі нічого немає</figcaption></figure>
+  <ol start="20">
+    <li>Грати. Кімната 1: промінь ділить кімнату навпіл. Іти праворуч рядком 3 — герой штовхає ящик, камінь його зупиняє, і ящик стає в промінь: промінь тепер короткий, від стрілялки до ящика. Унизу шлях вільний.</li>
+  </ol>
+  <figure><img src="img/v2-l14-room1.png" alt="Ящик у промені, кімната 1" loading="lazy"><figcaption>Кімната 1: ящик заштовхано в промінь, промінь закінчується на ящику, там іскрить</figcaption></figure>
+  <ol start="21">
+    <li>Кімната 2: промінь перекриває всю кімнату, прапорець — за ним. Ящик стоїть у кутку: зліва стіна, знизу стіна, штовхнути нікуди. Стати праворуч від ящика, упертися в нього стрілкою ліворуч і, <b>не відпускаючи стрілку</b>, затиснути E. Тепер іти <b>вгору</b>: ящик їде поруч, своєю колонкою. Поличка в рядку 3 зупиняє ящик рівно в промені, а герой іде далі вгору — промінь закінчується на ящику, героя не чіпає. Відпустити E, праворуч до прапорця.</li>
+  </ol>
+  <figure><img src="img/v2-l14-room2.png" alt="Ящик у промені, кімната 2" loading="lazy"><figcaption>Кімната 2: руки винесли ящик угору до полички, промінь б'є в ящик, герой пройшов</figcaption></figure>
+  <div class="note">Для батьків: розв'язок — у кімнаті 1 від старту праворуч рядком 3: ящик доїжджає до каменя, промінь закінчується на ньому. Униз на рядок 6 (стовпець 9), праворуч через стовпець 10 — вільно. Униз на рядок 7 і праворуч у кімнату 2. Там рядком 8 праворуч до стовпця 9, униз на рядок 9 — герой праворуч від ящика. Упертися стрілкою ліворуч, не відпускаючи її затиснути E, відпустити стрілку, іти вгору до рядка 2. Ящик зупиняється під поличкою в рядку 4 — у промені. Відпустити E, праворуч до прапорця. Якщо ящик поїхав не туди (наприклад, герой відпустив E зарано) — R: рівень почнеться з кімнати 1. Рівень 12 поки останній, тож прапорець веде на рівень 1.</div>
+  <div class="note">Для батьків: чому в другій кімнаті потрібні саме руки. Щоб заштовхнути ящик угору, треба стати під ним, а він стоїть на нижній стіні. Штовхнути вбік — він лишиться в рядку 9, далеко від променя. Тільки руки несуть ящик поруч із героєм, і ящик заходить у промінь раніше за героя (ящик більший, його верх вище голови). Якщо нести ящик через промінь далі, без полички, він вийшов би з променя, коли герой ще в ньому, — тому поличка й зупиняє ящик.</div>
+</section>
+
 <section id="next">
   <h2><span class="n">…</span>Далі в курсі</h2>
   <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
   <table>
     <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>14</td><td>лазер; ящик загороджує промінь</td><td>гудіння й іскри</td><td>12</td></tr>
     <tr><td>15</td><td>бомби (Space), тріснуті стіни, червоні бочки</td><td>вибух і трясіння камери</td><td>13: схованка за тріснутою стіною</td></tr>
     <tr><td>16</td><td>великий рівень, камера їде за героєм</td><td>—</td><td>14: усе разом, скарб у кінці</td></tr>
     <tr><td>17</td><td>меню, вибір героя, екран перемоги</td><td>музика</td><td>—</td></tr>
@@ -1272,7 +1374,7 @@ git merge main</code></pre></div>
 })();
 </script>
 <script>
-(function(){var s=["Book", "Bump", "Click", "Coin", "Coins", "Confirm", "Creak", "Disappear", "DoorClose", "DoorOpen", "Drop", "Error", "Gem", "Hurt", "Jump", "JumpHigh", "Magic", "MetalClick", "Pop", "Select", "Step1", "Step2", "Throw", "Unlock"],b=document.getElementById("snd");if(!b)return;s.forEach(function(n){var d=document.createElement("div");d.innerHTML="<code>"+n+"</code><audio controls preload=\"none\" src=\"snd/"+n+".ogg\"></audio>";b.appendChild(d)})})();
+(function(){var s=["Book", "Bump", "Click", "Coin", "Coins", "Confirm", "Creak", "Disappear", "DoorClose", "DoorOpen", "Drop", "Error", "Gem", "Hum", "Hurt", "Jump", "JumpHigh", "Magic", "MetalClick", "Pop", "Select", "Step1", "Step2", "Throw", "Unlock"],b=document.getElementById("snd");if(!b)return;s.forEach(function(n){var d=document.createElement("div");d.innerHTML="<code>"+n+"</code><audio controls preload=\"none\" src=\"snd/"+n+".ogg\"></audio>";b.appendChild(d)})})();
 </script>
 </body>
 </html>
