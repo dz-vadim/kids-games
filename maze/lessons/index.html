@@ -107,6 +107,7 @@
   <a href="#l12"><b>12</b>Бджола</a>
   <a href="#l13"><b>13</b>Житель з підказкою</a>
   <a href="#l14"><b>14</b>Лазер</a>
+  <a href="#l15"><b>15</b>Бомби</a>
   <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
@@ -1241,12 +1242,146 @@ git merge main</code></pre></div>
   <div class="note">Для батьків: чому в другій кімнаті потрібні саме руки. Щоб заштовхнути ящик угору, треба стати під ним, а він стоїть на нижній стіні. Штовхнути вбік — він лишиться в рядку 9, далеко від променя. Тільки руки несуть ящик поруч із героєм, і ящик заходить у промінь раніше за героя (ящик більший, його верх вище голови). Якщо нести ящик через промінь далі, без полички, він вийшов би з променя, коли герой ще в ньому, — тому поличка й зупиняє ящик.</div>
 </section>
 
+<section id="l15">
+  <h2><span class="n">15</span>Бомби, тріснуті стіни, червоні бочки</h2>
+  <p class="goal">Ціль: у лабіринті з'являються <b>бомби</b>. Їх підбирають, як монетки, — у куточку екрана видно «Бомби: 2». <b>Пробіл</b> кладе бомбу героєві під ноги: вона блимає, а за 2 секунди — бах! — клуби диму, звук, камера трясеться. Вибух руйнує <b>тріснуті стіни</b> поруч, підпалює <b>червоні бочки</b> (бочка — та сама бомба, тільки без ґнота: вибухає від чужого вибуху, тож бочки, що стоять у ряд, вибухають одна за одною) і, якщо герой не відбіг, забирає серце. Наприкінці дитина будує рівень 13 з трьох кімнат, і третя — <b>схованка</b> за тріснутою стіною.</p>
+  <div class="tags"><span class="tag">≈ 3 заняття</span><span class="tag">Particle System (вибух)</span><span class="tag">тег Explosion</span><span class="tag">Rigidbody 2D для тригера</span><span class="tag">Instantiate префаба</span><span class="tag">On Start як Coroutine</span><span class="tag">Application-змінна</span><span class="tag">нова дія Input System</span><span class="tag">ланцюжок вибухів</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Спершу <code>git merge main</code>. Після нього в <code>Sounds</code> є <code>Boom</code> (вибух), у <code>Sprites/Items</code> — <code>Puff</code> (біла хмаринка диму), а в <code>Assets/Settings/InputSystem_Actions</code> у мапі <code>Player</code> — дія <code>Bomb</code> на клавіші <b>Space</b>. Бомба, бомба, що блимає, бочка й тріснута стіна давно є: <code>Items/Bomb</code>, <code>Items/BombActive</code>, <code>Traps/BarrelRed</code>, <code>Tiles/BricksCracked</code>. Якщо дії <code>Bomb</code> немає — крок 15 показує, як її додати.</li>
+      <li>Урок 4: монетка (<code>Coin</code>) і напис «Монети: N» у <code>HUD</code> з Application-змінною <code>coins</code>. Бомби зроблені точнісінько так само — копіюємо.</li>
+      <li>Урок 7: у графі <code>Player</code> є група «Удар: спалах і трясіння» — три вузли <b>Translate</b> камери з паузами. Вибух трясе камеру тими самими вузлами. Урок 10: серця й подія <code>Hit</code>. Без сердець вибух просто блимне героєм червоним.</li>
+      <li>Урок 9: іскри <code>Sparkles</code> — перша система частинок. Дим вибуху робиться так само. Урок 13: житель із підказкою, урок 9: ключ і замок, урок 8: кімнати — рівень 13 усе це поєднує.</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Вибух і тріснута стіна</h3>
+  <p>Як це працює: <b>вибух</b> — окремий префаб. Він з'являється, клубочиться димом, гримить і трясе камеру, а ще має велике невидиме коло-тригер з тегом <code>Explosion</code>. Кожна річ сама вирішує, що робити, коли її торкнулося коло вибуху: тріснута стіна зникає, бочка вибухає сама, герой втрачає серце. Так само, як в уроці 7 герой сам відчував тег <code>Trap</code>. Через мить вибух вимикає своє коло — шкодить тільки сам «бах», а не дим.</p>
+  <ol>
+    <li><b>Тег.</b> Будь-який об'єкт → Tag → <b>Add Tag…</b> → «+» → <code>Explosion</code> → Save.</li>
+    <li>Відкрити <code>LevelTemplate</code>. GameObject → Effects → <b>Particle System</b>, назвати <code>Explosion</code>. Transform: Position 0, 0, 0, <b>Rotation X 0</b> (Unity ставить −90, а нам дим потрібен у площині гри — як для іскор в уроці 9). <b>Tag</b> = <code>Explosion</code>.</li>
+    <li>Дим. У Particle System:
+      <table>
+        <tr><th>Блок</th><th>Поле</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td>головний (Explosion)</td><td>Duration</td><td><b>1</b></td><td></td></tr>
+        <tr><td></td><td>Looping</td><td>✗ (зняти)</td><td>вибух один раз</td></tr>
+        <tr><td></td><td>Start Lifetime</td><td>стрілочка праворуч → <b>Random Between Two Constants</b>: <b>0.4</b> і <b>0.7</b></td><td>клуби живуть мить</td></tr>
+        <tr><td></td><td>Start Speed</td><td>два числа: <b>1</b> і <b>3</b></td><td>розлітаються приблизно на клітинку — скільки й б'є вибух</td></tr>
+        <tr><td></td><td>Start Size</td><td>два числа: <b>0.5</b> і <b>0.9</b></td><td>великі клуби</td></tr>
+        <tr><td></td><td>Start Rotation</td><td>два числа: <b>0</b> і <b>360</b></td><td>кожен клуб повернутий по-своєму</td></tr>
+        <tr><td></td><td>Start Color</td><td>стрілочка → <b>Random Between Two Colors</b>: жовтий <b>FFD23F</b> і помаранчевий <b>FF8A3D</b></td><td>вогонь</td></tr>
+        <tr><td></td><td>Stop Action</td><td><b>Destroy</b></td><td>догорів — об'єкт сам зникає</td></tr>
+        <tr><td>Emission</td><td>Rate over Time / Bursts</td><td><b>0</b> / «+»: Time 0, Count <b>20</b></td><td>усі 20 клубів разом — «бах»</td></tr>
+        <tr><td>Shape</td><td>Shape</td><td><b>Circle</b>, Radius <b>0.3</b></td><td>на всі боки</td></tr>
+        <tr><td>Color over Lifetime</td><td>(галочка) Color</td><td>градієнт: зліва білий, справа сірий (737373); угорі прозорість: 255 на початку і на 60 %, <b>0</b> у кінці</td><td>вогонь стає димом і тане</td></tr>
+        <tr><td>Size over Lifetime</td><td>(галочка) Size</td><td>крива: на початку 0.6, на третині — 1, у кінці — 0</td><td>клуб надувається й зникає</td></tr>
+        <tr><td>Texture Sheet Animation</td><td>(галочка) Mode</td><td><b>Sprites</b>, Sprite — <code>Items/Puff</code></td><td>біла хмаринка Kenney; колір їй дають Start Color і Color over Lifetime</td></tr>
+        <tr><td>Renderer</td><td>Material / Order in Layer</td><td><code>ParticlesUnlit</code> / <b>30</b></td><td>над усім</td></tr>
+      </table></li>
+    <li>Звук. Add Component → <b>Audio Source</b>: AudioClip = <code>Boom</code>, <b>Play On Awake</b> ✓. Вибух з'явився — звук сам заграв, вузлів не треба.</li>
+    <li>Коло вибуху. Add Component → <b>Circle Collider 2D</b>: <b>Is Trigger</b> ✓, Radius <b>1.4</b> — дістає всі 8 сусідніх клітинок, а через одну — вже ні.</li>
+    <li>Add Component → <b>Rigidbody 2D</b>: <b>Gravity Scale 0</b>. Навіщо тілу дим? Стіни й бочки нерухомі, у них немає Rigidbody 2D. Unity помічає дотик двох колайдерів, тільки коли хоч у одного з них є Rigidbody 2D (Dynamic). Тож тіло потрібне самому вибуху — тоді його відчують і стіни, і бочки, і герой.</li>
+    <li>Граф. Add Component → <b>Script Machine</b> → New, граф <code>Explosion</code>, група «Вибух: трясу камеру, потім вимикаю колайдер». Подія <b>On Start</b>, у Graph Inspector поставити <b>Coroutine</b> ✓ (бо будуть паузи). Далі — точнісінько як у групі «Удар: спалах і трясіння» уроку 7 (там можна виділити три пари вузлів, Ctrl+C, і тут Ctrl+V): <b>Transform: Translate</b> (Target — <b>Camera: Get Main</b>, Translation <b>0.15, 0.1, 0</b>) → <b>Wait For Seconds 0.05</b> → Translate (<b>−0.3, −0.2, 0</b>) → Wait <b>0.05</b> → Translate (<b>0.15, 0.1, 0</b>) → Wait <b>0.1</b>. У кінці рядка — <b>Circle Collider 2D: Set Enabled</b>, галочку зняти: коло вибуху вимкнулось, дим більше нікого не чіпає.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Start</span><i>→</i><span>Translate камери ×3 з паузами</span><i>→</i><span>Set Enabled (Circle Collider 2D) = ✗</span></div>
+  <figure><img src="img/v2-l15-explosion.png" alt="Група Вибух: трясу камеру, потім вимикаю колайдер" loading="lazy"><figcaption>Три стрибки камери — туди, назад удвічі, знову туди: разом нуль, камера повертається на місце. Потім коло вибуху вимикається</figcaption></figure>
+  <ol start="8">
+    <li>Перетягнути <code>Explosion</code> у <code>Assets/Prefabs</code>, з шаблону видалити.</li>
+    <li><b>Тріснута стіна.</b> Звичайні стіни — плитки Tilemap, їх не можна зламати поодинці. Тому тріснута стіна — окремий об'єкт. Новий порожній об'єкт <code>CrackedWall</code>: Add Component → <b>Sprite Renderer</b>, спрайт <code>Tiles/BricksCracked</code>, Order in Layer 0; Add Component → <b>Box Collider 2D</b>, Size <b>1</b> × <b>1</b> — тверда, як справжня стіна.</li>
+    <li>На <code>CrackedWall</code>: Script Machine → New, граф <code>CrackedWall</code>, група «Тріснута стіна: вибух мене руйнує»: <b>On Trigger Enter 2D</b> → <b>Compare Tag</b> (Tag <code>Explosion</code>, Target — Collider з події) → <b>If</b> → True → <b>Destroy</b> (Obj — вузол <b>This</b>).</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Explosion»</span><i>→</i><span>If</span><i>→</i><span>Destroy (This)</span></div>
+  <figure><img src="img/v2-l15-cracked.png" alt="Група Тріснута стіна" loading="lazy"><figcaption>Найкоротший граф уроку: торкнувся вибух — мене нема</figcaption></figure>
+  <ol start="11">
+    <li>Перетягнути <code>CrackedWall</code> у <code>Assets/Prefabs</code>, з шаблону видалити.</li>
+    <li>Спробувати: у будь-якому рівні поставити <code>CrackedWall</code> у дірку в стіні, а поруч (на сусідню клітинку) перетягнути префаб <code>Explosion</code>. Play — бах, дим, трясіння, стіни вже немає. Потім <code>Explosion</code> з рівня видалити: далі вибухи з'являтимуться самі.</li>
+  </ol>
+
+  <h3>Заняття 2. Бомба й бочка</h3>
+  <p>Як це працює: бомби в кишені — це число, як монетки. Тільки монетки переходять з рівня на рівень, а бомби на початку кожного рівня обнуляються: <code>HUD</code> на старті рівня ставить їм 0. Пробіл кладе під ноги <b>BombActive</b> — бомбу з ґнотом: вона блимає, чекає 2 секунди, ставить на своє місце <code>Explosion</code> і зникає.</p>
+  <ol start="13">
+    <li><b>Змінна.</b> Відкрити будь-який граф → Blackboard → вкладка <b>App</b>: нова змінна <code>bombs</code>, Integer = 0 (поруч із <code>coins</code>).</li>
+    <li><b>Бомба на підлозі</b> — копія монетки. В <code>Assets/Prefabs</code> виділити <code>Coin</code>, Ctrl+D, назвати <code>Bomb</code>, двічі клацнути. Sprite Renderer: спрайт <code>Items/Bomb</code>. У Variables змінна <code>sound</code> = <code>Confirm</code>. У Script Machine натиснути <b>New</b> і назвати граф <code>Bomb</code> (інакше бомба й монетка ділили б один граф!). Відкрити граф <code>Coin</code>, виділити все (Ctrl+A), Ctrl+C, відкрити граф <code>Bomb</code>, Ctrl+V. Змінити дві речі: у Get Variable і Set Variable назва <code>bombs</code> замість <code>coins</code> (обидві Application), групу назвати «Бомба: гравець мене підняв». Вийти з префаба.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player»</span><i>→</i><span>If</span><i>→</i><span>Play One Shot (sound)</span><i>→</i><span>Set bombs = bombs + 1</span><i>→</i><span>Destroy (This)</span></div>
+  <figure><img src="img/v2-l15-bomb.png" alt="Граф Bomb" loading="lazy"><figcaption>Граф монетки, тільки змінна bombs</figcaption></figure>
+  <ol start="15">
+    <li><b>Пробіл.</b> Двічі клацнути <code>Assets/Settings/InputSystem_Actions</code>. У мапі <code>Player</code> має бути дія <code>Bomb</code> з прив'язкою <b>Space [Keyboard]</b> (вона прийшла з <code>main</code>). Якщо немає: «+» біля Actions → <code>Bomb</code>, Action Type <b>Button</b>; на її <code>&lt;No Binding&gt;</code> → Path → Listen → натиснути пробіл; угорі <b>Save Asset</b>. (Пробіл є ще й у дії <code>Jump</code>, але стрибків у нас немає, а назва <code>Bomb</code> у графі одразу каже, що робить клавіша.)</li>
+    <li><b>Напис.</b> Двічі клацнути префаб <code>HUD</code>. Виділити <code>CoinText</code>, Ctrl+D, назвати <code>BombText</code>. Rect Transform: квадратик Anchor Presets → затиснути Alt+Shift → правий верхній; Pos X <b>−40</b>, Y <b>−130</b> (під серцями). Text: «Бомби: 0», Alignment — праворуч. У Variables <code>HUD</code> додати <code>bombText</code>, тип <b>Text</b>, перетягнути <code>BombText</code>.</li>
+    <li>Граф <code>HUD</code>:
+      <ul>
+        <li>Група «Рівень почався…»: після Set Variable <code>coinsAtStart</code> додати <b>Set Variable</b> (Application) <code>bombs</code>, значення — вузол <b>Integer Literal</b> <b>0</b> під ним (у Set Variable немає поля для числа). Групу назвати «Рівень почався: запам'ятати монети, бомб 0». Тепер кожен рівень і кожне R починається без бомб.</li>
+        <li>Група «Монети на екрані»: виділити всі її вузли, Ctrl+C, Ctrl+V нижче, назвати групу «Бомби на екрані». У копії: змінна <code>bombText</code> замість <code>coinText</code>, рядок «Бомби: » замість «Монети: », Get Variable (Application) <code>bombs</code>.</li>
+      </ul>
+      Вийти з префаба.</li>
+  </ol>
+  <figure><img src="img/v2-l15-hud.png" alt="Граф HUD" loading="lazy"><figcaption>Граф HUD: угорі старт рівня (монети запам'ятати, бомб 0), унизу два однакові написи — монети й бомби</figcaption></figure>
+  <ol start="18">
+    <li><b>Бомба з ґнотом.</b> Відкрити <code>LevelTemplate</code>, новий порожній об'єкт <code>BombActive</code>. Sprite Renderer: спрайт <code>Items/BombActive</code>, Order in Layer <b>8</b> (під героєм: герой стоїть на бомбі, коли кладе її).</li>
+    <li>Блимання — як прапорець в уроці 4. Виділити <code>BombActive</code>, Window → Animation → Animation → Create, назвати <code>BombBlink</code>. Samples = 60 (так стоїть одразу). На часову лінію перетягнути три кадри: <code>Items/BombActive</code> на 0:00, <code>Items/Bomb</code> на 0:09, знову <code>Items/BombActive</code> на 0:18. Бомба біло-чорно мерехтить.</li>
+    <li>На <code>BombActive</code>: Variables → <code>explosion</code>, тип <b>Game Object</b>, перетягнути префаб <code>Explosion</code> з <code>Assets/Prefabs</code>.</li>
+    <li>Script Machine → New, граф <code>BombActive</code>, група «Бомба: гніт 2 секунди, потім вибух». <b>On Start</b> з <b>Coroutine</b> ✓ → <b>Wait For Seconds</b> <b>2</b> → <b>Instantiate</b> (варіант Original, Position, Rotation — як іскри в уроці 9): Original — змінна <code>explosion</code>, Position — <b>Transform: Get Position</b>, Rotation — <b>Transform: Get Rotation</b> → <b>Destroy</b> (Obj — <b>This</b>). Вибух стає на місце бомби, бомба зникає.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Start</span><i>→</i><span>Wait 2</span><i>→</i><span>Instantiate (explosion, моя позиція, мій поворот)</span><i>→</i><span>Destroy (This)</span></div>
+  <figure><img src="img/v2-l15-bombactive.png" alt="Граф BombActive" loading="lazy"><figcaption>Ґніт: дві секунди — і на місці бомби вибух</figcaption></figure>
+  <ol start="22">
+    <li>Перетягнути <code>BombActive</code> у <code>Assets/Prefabs</code>, з шаблону видалити.</li>
+    <li>Двічі клацнути префаб <code>Player</code>. У Variables нова змінна <code>bomb</code>, тип <b>Game Object</b>, перетягнути префаб <code>BombActive</code>. Вийти з префаба.</li>
+    <li>Граф <code>Player</code>, нова група «Пробіл: кладу бомбу» під усіма іншими:
+      <ul>
+        <li><b>On Input System Event Button</b>: Input Action = <code>Bomb</code>, <b>On Pressed</b>.</li>
+        <li>→ <b>If</b>. Умова: Get Variable (Application) <code>bombs</code> → <b>Greater</b> (B = <b>0</b>) — «бомби є?». Немає — нічого не відбувається.</li>
+        <li>True → <b>Set Variable</b> (Application) <code>bombs</code> = Get Variable <code>bombs</code> → <b>Subtract</b> (B = <b>1</b>).</li>
+        <li>→ <b>Instantiate</b> (Original, Position, Rotation): Original — змінна <code>bomb</code>, Position — Transform: Get Position (де стоїть герой), Rotation — Transform: Get Rotation.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">Пробіл (On Pressed)</span><i>→</i><span>If bombs &gt; 0</span><i>→</i><span>Set bombs = bombs − 1</span><i>→</i><span>Instantiate (bomb, моя позиція)</span></div>
+  <figure><img src="img/v2-l15-space.png" alt="Група Пробіл: кладу бомбу" loading="lazy"><figcaption>Пробіл: є бомба — одну менше в кишені, одну під ноги</figcaption></figure>
+  <ol start="25">
+    <li>Ще одна група в <code>Player</code>: «Вибух: мене зачепило». <b>On Trigger Enter 2D</b> → <b>Compare Tag</b> (<code>Explosion</code>) → <b>If</b> → True → <b>Play One Shot</b> (Clip — змінна <code>hurtSound</code>) → <b>Trigger Custom Event</b> <code>Hit</code>. Подія <code>Hit</code> уже вміє все: забрати серце, блимати, спалахнути червоним (уроки 7 і 10). А назад на старт вибух не кидає — це не пастка.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Explosion»</span><i>→</i><span>If</span><i>→</i><span>Play One Shot (hurtSound)</span><i>→</i><span>Trigger Custom Event Hit</span></div>
+  <figure><img src="img/v2-l15-hurt.png" alt="Група Вибух: мене зачепило" loading="lazy"><figcaption>Герой сам відчуває вибух, як пастку, але замість «назад на старт» — тільки удар</figcaption></figure>
+  <ol start="26">
+    <li><b>Червона бочка.</b> У <code>LevelTemplate</code> новий об'єкт <code>Barrel</code>: Sprite Renderer — <code>Traps/BarrelRed</code>, Order in Layer <b>10</b> (стоїть, як ящик); <b>Circle Collider 2D</b> Radius <b>0.4</b> — тверда, як камінь; Variables → <code>explosion</code> (Game Object) = префаб <code>Explosion</code>.</li>
+    <li>Script Machine → New, граф <code>Barrel</code>, група «Бочка: вибух поруч — і я вибухаю». <b>On Trigger Enter 2D</b> (у Graph Inspector <b>Coroutine</b> ✓) → <b>Compare Tag</b> (<code>Explosion</code>) → <b>If</b> → True → <b>Wait For Seconds</b> <b>0.15</b> → <b>Instantiate</b> (<code>explosion</code>, Get Position, Get Rotation) → <b>Destroy</b> (This). Це кінець графа <code>BombActive</code>, тільки замість ґнота на 2 секунди — чужий вибух і коротка пауза. Пауза потрібна для краси: бочки в ряд вибухають одна за одною — «ба-ба-ба-бах», а не всі разом.</li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Explosion»</span><i>→</i><span>If</span><i>→</i><span>Wait 0.15</span><i>→</i><span>Instantiate (explosion)</span><i>→</i><span>Destroy (This)</span></div>
+  <figure><img src="img/v2-l15-barrel.png" alt="Граф Barrel" loading="lazy"><figcaption>Бочка = бомба, у якої ґніт — чужий вибух</figcaption></figure>
+  <ol start="28">
+    <li>Перетягнути <code>Barrel</code> у <code>Assets/Prefabs</code>, з шаблону видалити.</li>
+    <li>Пограти: поставити в рівень кілька <code>Bomb</code>, дві-три бочки в ряд і тріснуту стіну. Підняти бомби — напис рахує. Пробіл без бомб — нічого. Пробіл біля бочки й відбігти на дві клітинки — бочки вибухають ланцюжком. Лишитися біля бомби — мінус серце. R — бомб знову 0, усе на місці.</li>
+  </ol>
+  <div class="note">Чому ланцюжок не нескінченний: кожна бочка вибухає один раз і зникає. Вибух другої бочки ще раз дістає місце першої, але там уже порожньо. А чому вибух бачить стіну крізь стіну: коло вибуху — тригер, стіни його не зупиняють. Тому тріснуту стіну можна підірвати навіть із сусідньої кімнати, якщо стати впритул з іншого боку.</div>
+
+  <h3>Заняття 3. Рівень 13</h3>
+  <ol start="30">
+    <li>Новий рівень: копія <code>LevelTemplate</code> (Ctrl+D), назвати <code>Level13</code> (або як заведено в дитини). Build Profiles → Scene List: додати його після рівня 12.</li>
+    <li>Три кімнати в ряд: кімната 1 від X −9 до X 9, кімната 2 — від 9 до 27, кімната 3 — від 27 до 45. Намалювати стіни за схемою. <b>Тріснуті стіни</b> (на схемі — цеглини з тріщинами) пензлем не малювати: там має бути дірка в стіні й префаб <code>CrackedWall</code> на цій клітинці. Їх дві: кімната 1 (рядок 6, стовпець 18) і кімната 2 (рядок 8, стовпець 18). Три префаби <code>Room</code>: X <b>0</b>, <b>18</b> і <b>36</b>, Y 0.</li>
+    <li>Предмети. Кімната 1: героя на <b>P</b>; дві бомби <code>Bomb</code>; житель <code>Villager</code> (рядок 4, стовпець 15) з текстом «Бачиш стіну з тріщинами? Поклади біля неї бомбу (пробіл) і відбіжи подалі!»; монетки, кущ, травичка. Кімната 2: прапорець <code>Exit</code> у кімнатці зліва вгорі, червоний замок <code>LockRed</code> у її дверях (рядок 3, стовпець 9); бомба на вході й чотири бочки <code>Barrel</code> у коридорі (рядок 6, стовпці 5–8); житель (рядок 3, стовпець 14) з текстом «Ключ від червоного замка сховали за стіною з тріщинами. Придивись до стін!»; ще одна бомба (рядок 7, стовпець 16); монетки. Кімната 3 — схованка: червоний ключ <code>KeyRed</code> (рядок 5, стовпець 9) і купа монеток.</li>
+  </ol>
+  <figure><img src="img/v2-l15-scheme.png" alt="Схема рівня 13" loading="lazy"><figcaption>Схема рівня 13. Кімната 1: X = стовпець − 9.5; кімната 2: X = стовпець + 8.5; кімната 3: X = стовпець + 26.5; у всіх Y = 5.5 − рядок. Зелені стрілки — проходи, які відкриє вибух</figcaption></figure>
+  <ol start="33">
+    <li>Грати. Кімната 1: зібрати бомби, послухати жителя, стати поруч із тріснутою стіною, пробіл — і відбігти на дві-три клітинки. Стіна зникла, прохід у кімнату 2.</li>
+  </ol>
+  <figure><img src="img/v2-l15-room1.png" alt="Вибух біля тріснутої стіни" loading="lazy"><figcaption>Кімната 1: бах! Дим, тріснутої стіни вже немає, герой відбіг і цілий</figcaption></figure>
+  <ol start="34">
+    <li>Кімната 2: коридор загороджують бочки. Підняти бомбу, покласти її біля першої бочки й відійти назад до входу — бочки вибухають одна за одною. Прапорець за червоним замком, а ключа немає. Житель підказує: за стіною з тріщинами. Тріснута — у правій стіні внизу. Ще одна бомба — і в стіні дірка, за нею кімната 3.</li>
+  </ol>
+  <figure><img src="img/v2-l15-chain.png" alt="Ланцюжок бочок" loading="lazy"><figcaption>Кімната 2: одна бомба біля першої бочки — і вибухи біжать коридором</figcaption></figure>
+  <ol start="35">
+    <li>Кімната 3: ключ і скарб із монет. Назад у кімнату 2, до замка — він відчиняється, прапорець.</li>
+  </ol>
+  <div class="note">Для батьків: розв'язок — у кімнаті 1 підняти обидві бомби (рядок 3, стовпець 7 і рядок 7, стовпець 12), стати на рядку 6 у стовпці 17, пробіл, відійти ліворуч до стовпця 14 і почекати вибуху. Праворуч у кімнату 2: підняти бомбу (стовпець 3), стати в стовпці 4 перед бочками, пробіл, відійти ліворуч до стовпця 2. Коли всі чотири бочки вибухнули — коридором праворуч, униз на рядок 7, праворуч до бомби (стовпець 16), униз на рядок 8, у стовпці 17 пробіл, відійти ліворуч до стовпця 14. Праворуч крізь дірку в кімнату 3, ключ (рядок 5, стовпець 9). Назад у кімнату 2, по рядку 8 ліворуч до стовпця 10, угору до рядка 3 і ліворуч — замок відчиняється, прапорець (рядок 2, стовпець 2). Бомб на рівні 4, а потрібно 3 — одну можна змарнувати. Змарнували більше або лишилися без серць — R: рівень почнеться з кімнати 1, бомб знову 0, стіни й бочки на місці. Рівень 13 поки останній, тож прапорець веде на рівень 1.</div>
+  <div class="note">Для батьків: тріснуті стіни виглядають інакше навмисно — у грі це домовленість «тут можна пройти, якщо знаєш як». Хай дитина сама помітить тріщини в кімнаті 2 після підказки жителя. Коли вона будуватиме свій рівень (урок 18), схованка за тріснутою стіною — найпростіший секрет, який можна сховати.</div>
+</section>
+
 <section id="next">
   <h2><span class="n">…</span>Далі в курсі</h2>
   <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
   <table>
     <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>15</td><td>бомби (Space), тріснуті стіни, червоні бочки</td><td>вибух і трясіння камери</td><td>13: схованка за тріснутою стіною</td></tr>
     <tr><td>16</td><td>великий рівень, камера їде за героєм</td><td>—</td><td>14: усе разом, скарб у кінці</td></tr>
     <tr><td>17</td><td>меню, вибір героя, екран перемоги</td><td>музика</td><td>—</td></tr>
     <tr><td>18</td><td>мій рівень — без схеми: як придумати, збудувати й дати пограти родині</td><td>—</td><td>рівень дитини</td></tr>
@@ -1374,7 +1509,7 @@ git merge main</code></pre></div>
 })();
 </script>
 <script>
-(function(){var s=["Book", "Bump", "Click", "Coin", "Coins", "Confirm", "Creak", "Disappear", "DoorClose", "DoorOpen", "Drop", "Error", "Gem", "Hum", "Hurt", "Jump", "JumpHigh", "Magic", "MetalClick", "Pop", "Select", "Step1", "Step2", "Throw", "Unlock"],b=document.getElementById("snd");if(!b)return;s.forEach(function(n){var d=document.createElement("div");d.innerHTML="<code>"+n+"</code><audio controls preload=\"none\" src=\"snd/"+n+".ogg\"></audio>";b.appendChild(d)})})();
+(function(){var s=["Book", "Boom", "Bump", "Click", "Coin", "Coins", "Confirm", "Creak", "Disappear", "DoorClose", "DoorOpen", "Drop", "Error", "Gem", "Hum", "Hurt", "Jump", "JumpHigh", "Magic", "MetalClick", "Pop", "Select", "Step1", "Step2", "Throw", "Unlock"],b=document.getElementById("snd");if(!b)return;s.forEach(function(n){var d=document.createElement("div");d.innerHTML="<code>"+n+"</code><audio controls preload=\"none\" src=\"snd/"+n+".ogg\"></audio>";b.appendChild(d)})})();
 </script>
 </body>
 </html>
