@@ -105,6 +105,7 @@
   <a href="#l10"><b>10</b>Серця й шипи</a>
   <a href="#l11"><b>11</b>Важелі</a>
   <a href="#l12"><b>12</b>Бджола</a>
+  <a href="#l13"><b>13</b>Житель з підказкою</a>
   <a href="#next"><b>…</b>Далі в курсі</a>
 </nav>
 
@@ -1033,12 +1034,115 @@ git merge main</code></pre></div>
   <div class="note">Для батьків: усі бджоли починають політ разом, коли рівень завантажився (вузол Time Since Level Load). Тому після R або нового рівня бджоли знову стоять на своїх клітинках і летять у той самий бік — гра щоразу однакова, а значить, момент можна вивчити.</div>
 </section>
 
+<section id="l13">
+  <h2><span class="n">13</span>Житель з підказкою</h2>
+  <p class="goal">Ціль: у лабіринті з'являються <b>жителі</b>. Підійти до жителя й <b>коротко</b> натиснути E — над його головою вискакує хмаринка зі словами. Відійшов — хмаринка зникла. Усі жителі — один префаб, але кожен каже своє: текст лежить у його змінній. Наприкінці дитина будує рівень 11 з трьох кімнат: житель у кімнаті 1 розповідає секрет кімнати 3, і без його підказки там довелося б шукати навмання.</p>
+  <div class="tags"><span class="tag">≈ 2 заняття</span><span class="tag">Canvas World Space</span><span class="tag">Legacy Text</span><span class="tag">Set Active</span><span class="tag">Animation: Scale</span><span class="tag">Custom Event на іншому об'єкті</span><span class="tag">свій текст у кожного префаба</span></div>
+
+  <div class="note"><b>Перевір свій проєкт</b> перед уроком:
+    <ul>
+      <li>Урок 11 зроблено: у графі <code>Player</code> є група «E: перемикаю важіль» (On Input System Event Button, <code>Interact</code>, On Pressed → Null Check <code>lever</code> → Trigger Custom Event <code>Toggle</code>). Житель зроблений так само — тільки змінна <code>villager</code> і подія <code>Talk</code>. Якщо уроку 11 немає, у кроках нижче все одно є кожен вузол.</li>
+      <li>Урок 3: напис із монетами — це <b>Legacy Text</b> зі шрифтом <code>Rubik</code> (у ньому є українські літери). Хмаринка жителя пише тим самим шрифтом. Шрифт лежить в <code>Assets/Fonts</code>.</li>
+      <li>Урок 9: є префаби <code>KeyBlue</code> і <code>LockBlue</code> та значки ключів у HUD. Урок 5: руки героя хапають ящик (затиснути E). Урок 8: кімнати (<code>Room</code>). Рівень 11 усе це поєднує.</li>
+      <li>Герой: Tag = <code>Player</code>, а руки <code>Left Hand</code> / <code>Right Hand</code> — <code>Untagged</code> (як для важеля).</li>
+      <li>Після <code>git merge main</code> у <code>Sprites/Items</code> є <code>Bubble</code> (біла хмаринка з хвостиком), у <code>Sounds</code> — <code>Pop</code>. Жителя малювати не треба: це такий самий чоловічок Kenney, як герой, тільки іншого кольору (<code>Player/Purple_Front</code> або будь-який колір, якого немає в героя).</li>
+    </ul>
+  </div>
+
+  <h3>Заняття 1. Житель і його хмаринка</h3>
+  <p>Як це працює: житель має велике невидиме коло «поруч зі мною». Герой зайшов у коло — житель записує героєві в змінну <code>villager</code> «я тут» (як важіль у <code>lever</code>). Герой натиснув E — посилає жителю подію <code>Talk</code> («говори»), і житель вмикає свою хмаринку з текстом. Хмаринка вмикається з анімацією: виростає з нуля, трохи більша, ніж треба, і назад — «вискакує». Герой вийшов із кола — житель вимикає хмаринку.</p>
+  <ol>
+    <li>Відкрити <code>LevelTemplate</code>. Новий порожній об'єкт <code>Villager</code>. Add Component → <b>Sprite Renderer</b>: спрайт <code>Player/Purple_Front</code>, Order in Layer <b>10</b> — як у героя.</li>
+    <li>Add Component → <b>Circle Collider 2D</b>: Radius <b>0.3</b>, Offset X 0, Y <b>−0.15</b> — точно як тіло героя. Житель стоїть на місці, крізь нього не пройти.</li>
+    <li>Ще раз Add Component → <b>Circle Collider 2D</b> (другий на тому ж об'єкті): <b>Is Trigger</b> ✓, Radius <b>1.2</b>. Це коло «поруч зі мною»: герой на сусідній клітинці (ліворуч, праворуч, вище чи нижче) уже всередині.</li>
+    <li>Add Component → <b>Audio Source</b>, зняти <b>Play On Awake</b>.</li>
+    <li>Хмаринка. Правою кнопкою на <code>Villager</code> → UI → <b>Canvas</b>. Canvas стане дитиною жителя. (Unity може ще додати в сцену <code>EventSystem</code> — хай буде, він нічому не заважає.) На Canvas:
+      <ul>
+        <li><b>Render Mode</b> = <b>World Space</b>. Напис із монетами «приклеєний» до екрана, а ця хмаринка живе у світі гри, над головою жителя, і ходить разом із ним.</li>
+        <li><b>Order in Layer</b> = <b>30</b> — хмаринка малюється над усім: над героєм, ящиками і навіть бджолами (у них 20).</li>
+        <li>Rect Transform: Pos X <b>0</b>, Pos Y <b>0.45</b>, Pos Z 0; Width <b>400</b>, Height <b>163</b>; Pivot X <b>0.5</b>, Y <b>0</b>; Scale X, Y, Z = <b>0.01</b>. Тобто полотно 400 × 163 «точок», зменшене в 100 разів = 4 × 1.63 клітинки. Pivot Y 0 — точка кріплення внизу посередині, де хвостик.</li>
+      </ul></li>
+    <li>Правою кнопкою на <code>Canvas</code> → UI → <b>Image</b>, назвати <code>Bubble</code>. У Rect Transform натиснути квадратик якорів і, тримаючи <b>Alt</b>, вибрати правий нижній (розтягнути на все полотно): Left, Top, Right, Bottom = <b>0</b>. Pivot X 0.5, Y <b>0</b> — хмаринка виростатиме з хвостика, тобто з голови жителя. <b>Source Image</b> = <code>Items/Bubble</code>, зняти <b>Raycast Target</b>.</li>
+    <li>Правою кнопкою на <code>Bubble</code> → UI → Legacy → <b>Text</b>, назвати <code>Words</code>. Знову якорі з Alt — правий нижній, і відступи: Left <b>26</b>, Right <b>26</b>, Top <b>14</b>, Bottom <b>44</b> (внизу хмаринки хвостик і сіра смужка, текст туди не лізе). Font = <code>Rubik</code>, Font Size <b>40</b>, Alignment — посередині і по горизонталі, і по вертикалі, <b>Best Fit</b> ✓ (Min Size <b>16</b>, Max Size <b>40</b>: довгий текст сам зменшиться, щоб влізти), Color <code>#353541</code> (темно-сірий, як обведення), зняти Raycast Target. Text — <code>...</code> (граф підставить слова жителя).</li>
+    <li>Анімація «вискакує». Виділити <code>Bubble</code>, Window → Animation → <b>Animation</b> → Create, назвати <code>BubblePop</code>, зберегти в <code>Assets/Animations</code>. У вікні анімації: меню ⋮ → Show Sample Rate, Samples = <b>60</b>. <b>Add Property</b> → Rect Transform → <b>Scale</b> ➕. Ключі (ромбики):
+      <table>
+        <tr><th>Кадр</th><th>Scale X</th><th>Scale Y</th><th>Scale Z</th><th>Що бачимо</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>хмаринки ще немає</td></tr>
+        <tr><td>7</td><td>1.15</td><td>1.15</td><td>1</td><td>трохи більша, ніж треба</td></tr>
+        <tr><td>12</td><td>1</td><td>1</td><td>1</td><td>звичайна</td></tr>
+      </table>
+      Виділити файл <code>BubblePop</code> у <code>Assets/Animations</code> і зняти <b>Loop Time</b> — хмаринка вискакує один раз і лишається. Unity сама додала на <code>Bubble</code> компонент <b>Animator</b> з контролером <code>BubblePop</code>.</li>
+    <li>Вимкнути <code>Bubble</code>: зняти галочку біля назви вгорі Inspector. Спочатку хмаринки не видно. Аніматор має чудову звичку: щоразу, коли об'єкт вмикають, він грає анімацію з початку. Тож графу досить просто ввімкнути <code>Bubble</code> — і хмаринка вискочить сама.</li>
+    <li>На <code>Villager</code>: Add Component → <b>Variables</b>:
+      <table>
+        <tr><th>Назва</th><th>Тип</th><th>Значення</th><th>Навіщо</th></tr>
+        <tr><td><code>hint</code></td><td>String</td><td><code>Привіт!</code></td><td>що каже цей житель</td></tr>
+        <tr><td><code>bubble</code></td><td>Game Object</td><td>перетягнути <code>Bubble</code> з Hierarchy</td><td>яку хмаринку вмикати</td></tr>
+        <tr><td><code>words</code></td><td>Game Object</td><td>перетягнути <code>Words</code></td><td>куди писати слова</td></tr>
+        <tr><td><code>sound</code></td><td>Audio Clip</td><td><code>Pop</code></td><td>«чпок» хмаринки</td></tr>
+      </table></li>
+    <li>Двічі клацнути префаб <code>Player</code> в <code>Assets/Prefabs</code>. У Variables додати змінну <code>villager</code>, тип <b>Game Object</b>, значення порожнє (None). Вийти з префаба стрілкою «&lt;».</li>
+    <li>На <code>Villager</code>: Add Component → <b>Script Machine</b> → New, граф <code>Villager</code>. Перші дві групи — як у важеля:
+      <ul>
+        <li>«Житель: герой підійшов»: <b>On Trigger Enter 2D</b> → <b>Compare Tag</b> (<code>Player</code>, Target — Collider з події) → <b>If</b> → True → <b>Set Variable</b> (Object) <code>villager</code>. Collider — і в нижнє поле Set Variable (змінна героя, не моя). Значення — вузол <b>This</b> (я, цей житель).</li>
+        <li>«Житель: герой пішов»: те саме з <b>On Trigger Exit 2D</b>, значення — <b>Null</b>. А після Set Variable — ще один вузол у рядку: Game Object → <b>Set Active</b>, Target — змінна <code>bubble</code>, галочку Value <b>зняти</b>. Герой пішов — хмаринка гасне.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag (Player)</span><i>→</i><span>If → True</span><i>→</i><span>Set villager (у героя) = This</span></div>
+  <div class="chain"><span class="ev">On Trigger Exit 2D</span><i>→</i><span>Compare Tag (Player)</span><i>→</i><span>If → True</span><i>→</i><span>Set villager (у героя) = Null</span><i>→</i><span>Set Active (bubble, ✗)</span></div>
+  <figure><img src="img/v2-l13-near.png" alt="Групи Житель: герой підійшов і Житель: герой пішов" loading="lazy"><figcaption>Як у важеля: Collider іде в Compare Tag і в нижнє поле Set Variable. У другій групі в кінці рядка Set Active з порожньою галочкою, під ним змінна bubble</figcaption></figure>
+  <ol start="13">
+    <li>Третя група «Житель: кажу підказку». Подія — <b>Custom Event</b> з назвою <code>Talk</code>. Далі в один рядок:
+      <ul>
+        <li><b>Написати слова.</b> Text → <b>Set Text</b> (пошук «Set Text», вузол із Legacy Text). Target — змінна <code>words</code>, значення — змінна <code>hint</code>. Обидві змінні поставити під вузлом, ліворуч.</li>
+        <li><b>Показати хмаринку.</b> Game Object → <b>Set Active</b>, Target — змінна <code>bubble</code>, Value ✓.</li>
+        <li><b>Звук.</b> Audio Source → <b>Play One Shot</b>, Clip — змінна <code>sound</code>.</li>
+      </ul></li>
+  </ol>
+  <div class="chain"><span class="ev">Custom Event «Talk»</span><i>→</i><span>Set Text (words) = hint</span><i>→</i><span>Set Active (bubble, ✓)</span><i>→</i><span>Play One Shot (sound)</span></div>
+  <figure><img src="img/v2-l13-talk.png" alt="Група Житель: кажу підказку" loading="lazy"><figcaption>Чотири вузли в рядку, під кожним — свої змінні: words і hint, bubble, sound</figcaption></figure>
+  <div class="note">Змінна <code>words</code> має тип Game Object, а Set Text хоче компонент Text. Visual Scripting сам знаходить на об'єкті <code>Words</code> його Text — так само, як у Play One Shot дріт від Collider знаходить Audio Source героя.</div>
+  <ol start="14">
+    <li>Граф <code>Player</code>, нова група «E: говорю з жителем» — точна копія групи «E: перемикаю важіль» з уроку 11, тільки інші назви. Подія <b>On Input System Event Button</b>, Input Action = <code>Interact</code>, <b>On Pressed</b> → <b>Null Check</b> зі змінною <code>villager</code> → від Not Null — <b>Trigger Custom Event</b> з назвою <code>Talk</code>, Target — ще одна змінна <code>villager</code>. (Можна виділити три вузли групи важеля, Ctrl+D, перетягнути нижче й поміняти <code>lever</code> → <code>villager</code>, <code>Toggle</code> → <code>Talk</code>.)</li>
+  </ol>
+  <div class="chain"><span class="ev">E: On Pressed</span><i>→</i><span>Null Check (villager)</span><i>→</i><span>Trigger Custom Event «Talk», Target = villager</span></div>
+  <figure><img src="img/v2-l13-e.png" alt="Група E: говорю з жителем" loading="lazy"><figcaption>Три вузли в рядку, під ними дві змінні villager: «чи є поруч житель» і «кому сказати Talk»</figcaption></figure>
+  <div class="note">Тепер E робить три справи: затиснути біля ящика — схопити (урок 5), коротко на важелі — перемкнути (урок 11), коротко біля жителя — поговорити. Кожна група дивиться у свою змінну (<code>touch</code>, <code>lever</code>, <code>villager</code>), тому вони не плутаються. Лише не ставте жителя впритул до ящика чи важеля — тоді одна E зробить дві справи одразу.</div>
+  <ol start="15">
+    <li>Перетягнути <code>Villager</code> у <code>Assets/Prefabs</code>, а з шаблону видалити.</li>
+    <li>Пограти: поставити жителя в будь-який рівень, підійти, E. Хмаринка вискакує з «Привіт!», відійти на дві клітинки — гасне.</li>
+    <li>Свої слова. Виділити жителя в рівні (не префаб!) і в його Variables змінити <code>hint</code>, наприклад <code>Бджіл не чіпай!</code>. Значення стане <b>жирним</b>: це «моє, не як у префаба». Так кожен житель — той самий префаб, але зі своїм текстом. Ставиш нового жителя — він знову каже «Привіт!», доки не впишеш йому слова.</li>
+  </ol>
+  <figure><img src="img/v2-l13-bubble.png" alt="Житель говорить" loading="lazy"><figcaption>Герой підійшов до жителя й натиснув E: над жителем хмаринка з підказкою про третю кімнату</figcaption></figure>
+
+  <h3>Заняття 2. Рівень 11</h3>
+  <ol start="18">
+    <li>Новий рівень: копія <code>LevelTemplate</code> (Ctrl+D), назвати <code>Level11</code> (або як заведено в дитини). Build Profiles → Scene List: додати його після рівня 10.</li>
+    <li>Три кімнати в ряд: кімната 1 від X −9 до X 9, кімната 2 — від 9 до 27, кімната 3 — від 27 до 45. Намалювати всі три за схемою. Проходи між кімнатами — у рядках 5 і 6. Три префаби <code>Room</code> у <code>Rooms</code>: X <b>0</b>, <b>18</b> і <b>36</b>, усі Y 0.</li>
+    <li>Предмети за схемою. Кімната 1: <code>Villager</code> (рядок 5, стовпець 7), три монетки, кущ, травичка; героя — на <b>P</b>. Кімната 2: <code>Villager</code> (рядок 8, стовпець 5), жовтий важіль <code>LeverYellow</code> (рядок 3, стовпець 13), жовті ворота <code>GateYellow</code> у проході (рядки 5 і 6, стовпець 18), дві монетки, травичка. Кімната 3: прапорець <code>Exit</code> (рядок 2, стовпець 2), синій замок <code>LockBlue</code> (рядок 2, стовпець 3), чотири ящики <code>Crate</code> у кишеньках праворуч (стовпець 17, рядки 3, 5, 7 і 9), дві монетки.</li>
+    <li>Схований ключ: <code>KeyBlue</code> покласти на клітинку рядок 7, стовпець 17 — <b>туди ж</b>, де стоїть ящик (на схемі це ящик із маленьким синім ключем). Ящик малюється над ключем (Order 10 проти 5), тож ключа не видно. Ящик ключа не бере: ключ рахує тільки героя.</li>
+    <li>Слова жителів (змінна <code>hint</code> кожного в рівні):
+      <table>
+        <tr><th>Житель</th><th><code>hint</code></th></tr>
+        <tr><td>кімната 1</td><td><code>У третій кімнаті синій ключ схований під другим ящиком знизу!</code></td></tr>
+        <tr><td>кімната 2</td><td><code>Привіт! Мій друг у першій кімнаті знає секрет третьої кімнати.</code></td></tr>
+      </table></li>
+  </ol>
+  <figure><img src="img/v2-l13-scheme.png" alt="Схема рівня 11" loading="lazy"><figcaption>Схема рівня 11. Кімната 1: X = стовпець − 9.5; кімната 2: X = стовпець + 8.5; кімната 3: X = стовпець + 26.5; у всіх Y = 5.5 − рядок</figcaption></figure>
+  <ol start="23">
+    <li>Грати. Кімната 1: поговорити з жителем. Кімната 2: другий житель відсилає назад до першого — якщо дитина пробігла повз. Жовтий важіль відчиняє жовті ворота в кімнату 3.</li>
+    <li>Кімната 3: прапорець за синім замком, а ключа ніде не видно. Чотири однакові ящики в кишеньках — але житель сказав, під яким ключ. Зайти в кишеньку до цього ящика, упертися в нього стрілкою праворуч і, <b>не відпускаючи стрілку</b>, затиснути E — руки схопили ящик. Тягнути ліворуч, поки ящик не вийде з кишеньки зовсім, відпустити E, обійти ящик згори — і в кишеньці лежить ключ.</li>
+  </ol>
+  <figure><img src="img/v2-l13-key.png" alt="Ящик витягнуто, видно ключ" loading="lazy"><figcaption>Кімната 3: ящик витягнуто з другої знизу кишеньки, на його місці — синій ключ</figcaption></figure>
+  <div class="note">Для батьків: розв'язок — від старту вниз до рядка 5, праворуч до стовпця 6, поруч із жителем, E: хмаринка каже, де ключ. Униз на рядок 6 і праворуч у кімнату 2. Там (за бажання) поговорити з другим жителем, піднятися на рядок 3 і праворуч до важеля в стовпці 13, E — жовті ворота відчинились. Униз на рядок 5 і праворуч у кімнату 3. Униз на рядок 7, праворуч у кишеньку до стовпця 16, упертися в ящик, не відпускаючи стрілку затиснути E, тягнути ліворуч до стовпця 11, відпустити. Угору на рядок 6, праворуч до стовпця 14, униз на рядок 7 і праворуч до стовпця 17 — ключ. Назад до стовпця 14, угору до рядка 3, ліворуч на стовпець 13, угору на рядок 2 і ліворуч: замок відчиняється, прапорець. Витягли не той ящик — нічого страшного, його можна засунути назад або натиснути R (рівень почнеться з кімнати 1, і житель ще раз скаже підказку). Рівень 11 поки останній, тож прапорець веде на рівень 1.</div>
+  <div class="note">Для батьків: чому підказка в іншій кімнаті. Без неї в кімнаті 3 лишається тільки пробувати ящики один за одним — нудно й нечесно. Підказка робить пошук розумним: треба запам'ятати слова з кімнати 1 і пригадати їх через дві кімнати. Коли дитина будуватиме свій рівень (урок 18), можна так само сховати щось і поставити жителя, який натякає.</div>
+</section>
+
 <section id="next">
   <h2><span class="n">…</span>Далі в курсі</h2>
   <p class="goal">Кожен урок — одна нова механіка, одна річ, що оживляє гру, і новий рівень за схемою. Деякі рівні вводять щось одне нове, інші поєднують уже знайоме. Уроки з'являються тут по одному, у міру того як їх готуємо; нижче — план.</p>
   <table>
     <tr><th>Урок</th><th>Нова механіка</th><th>Оживляє гру</th><th>Рівень</th></tr>
-    <tr><td>13</td><td>житель з підказкою (коротко натиснути E)</td><td>хмаринка з текстом</td><td>11: підказка в кімнаті 1 про кімнату 3</td></tr>
     <tr><td>14</td><td>лазер; ящик загороджує промінь</td><td>гудіння й іскри</td><td>12</td></tr>
     <tr><td>15</td><td>бомби (Space), тріснуті стіни, червоні бочки</td><td>вибух і трясіння камери</td><td>13: схованка за тріснутою стіною</td></tr>
     <tr><td>16</td><td>великий рівень, камера їде за героєм</td><td>—</td><td>14: усе разом, скарб у кінці</td></tr>
